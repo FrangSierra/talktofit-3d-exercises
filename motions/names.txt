@@ -13,6 +13,7 @@ Anti Gravity Press
 Arc Trainer
 Archer Push-Up
 Arm Circles Front / Back
+Arm Ergometer
 Arnold Press
 Assault Bike
 Assisted Pistol Squat
@@ -28,8 +29,10 @@ Band Chest Fly
 Band Chest Press
 Band Curl
 Band External Rotation
+Band Front Raise
 Band Glute Bridge
 Band Good Morning
+Band Hammer Curl
 Band High Face Pull
 Band Hip Abduction
 Band Internal Rotation Endurance Test
@@ -48,6 +51,7 @@ Band Shrug
 Band Single Arm Lateral Raise
 Band Squat
 Band Tricep Kickbacks
+Band Triceps Extension
 Band Wood Chopper
 Banded Ankle Dorsiflexion Mobilization
 Banded Clamshell
@@ -61,6 +65,7 @@ Barbell Bent Over Row
 Barbell Bent Over Row - Overhand
 Barbell Box Squats
 Barbell Bulgarian Split Squat
+Barbell Clean
 Barbell Clean And Press
 Barbell Clean and Jerk
 Barbell Close Grip Bench Press
@@ -136,6 +141,8 @@ Broad Jump
 Broomstick Pass Throughs
 Bulgarian Split Squat
 Burpee
+Burpee Broad Jump
+Burpee Squat Jump
 Burpee over the Bar
 Butterfly Swim
 Cable 30 Degree Shrug
@@ -153,11 +160,13 @@ Cable External Rotation
 Cable Front Raise
 Cable High-to-Low Fly
 Cable Hip Abduction
+Cable Hip Adduction
 Cable Incline Bench Press
 Cable Kickback
 Cable Lateral Raise
 Cable Low Single Arm Lateral Raise
 Cable Low-to-High Fly
+Cable Overhead Curl
 Cable Overhead Press
 Cable Overhead Straight Bar Extensions
 Cable Overhead Tricep Press
@@ -175,9 +184,11 @@ Cable Row Bar Standing Row
 Cable Seated Rope Face Pull
 Cable Seated Single Arm Row
 Cable Side Bend
+Cable Single Arm Curl
 Cable Single Arm High Row Bench Supported
 Cable Single Arm Neutral Grip Row
 Cable Single Arm Rear Delt Row
+Cable Single Arm Reverse Fly
 Cable Single Arm Rope Pushdown
 Cable Single Arm Underhand Grip Row
 Cable Single Leg Laying Leg Curl
@@ -188,6 +199,7 @@ Cable Tricep Kickback
 Cable Upright Row
 Cable Wood Chopper
 Cable Wrist Curl
+Cable Y Raise
 Calf Press
 Captain's Chair Knee Raise
 Cat Camel
@@ -199,10 +211,12 @@ Clean Pull
 Climbing
 Close Grip Chin Up
 Close Grip Incline Push-Up
+Close Grip Push-Up
 Close-Grip Barbell Curl
 Controlled Forearm Pronation Supination
 Copenhagen Plank
 Cossack Squat
+Crab Walk
 Cross Body Cable Tricep Extension
 Cross-Body Hammer Curl
 Crunches
@@ -226,6 +240,7 @@ Devil Press
 Diamond Push Ups
 Dip Bar Knee Raise
 Double Kettlebell Clean and Press
+Double Unders
 Downward Dog
 Dumbbell Alternating Forward Lunge
 Dumbbell Around the World
@@ -233,6 +248,7 @@ Dumbbell Back Extension
 Dumbbell Bench Press
 Dumbbell Bulgarian Split Squat
 Dumbbell Chest Fly
+Dumbbell Clean
 Dumbbell Close Grip Push-Up
 Dumbbell Concentration Curl
 Dumbbell Cossack Squat
@@ -260,6 +276,7 @@ Dumbbell Halo
 Dumbbell Hammer Curl
 Dumbbell Hammer Preacher Curl
 Dumbbell Heels Elevated Hip Thrust
+Dumbbell Hip Thrust
 Dumbbell Incline Bench Press
 Dumbbell Incline Chest Fly
 Dumbbell Incline Curl
@@ -272,12 +289,14 @@ Dumbbell Laying Reverse Fly
 Dumbbell Leg Curl
 Dumbbell Lying Single Arm Rear Lateral Raise
 Dumbbell Neutral High Incline Bench Press
+Dumbbell Overhead Carry
 Dumbbell Overhead Lunge
 Dumbbell Overhead Squat
 Dumbbell Preacher Curl
 Dumbbell Pullover
 Dumbbell Push Press
 Dumbbell Rear Delt Fly
+Dumbbell Renegade Row
 Dumbbell Reverse Curl
 Dumbbell Reverse Lunge
 Dumbbell Romanian Deadlift
@@ -293,6 +312,7 @@ Dumbbell Seated Shrug
 Dumbbell Shrug
 Dumbbell Side Bend
 Dumbbell Side Plank
+Dumbbell Side-Lying External Rotation
 Dumbbell Single Arm Chest Press
 Dumbbell Single Arm Clean And Press
 Dumbbell Single Arm Incline Bench Preacher Curl
@@ -303,9 +323,11 @@ Dumbbell Single Leg Calf Raise
 Dumbbell Single Leg Hip Thrust
 Dumbbell Situp
 Dumbbell Skullcrusher
+Dumbbell Spider Curl
 Dumbbell Spinal Jefferson Curl
 Dumbbell Squat
 Dumbbell Squeeze Press
+Dumbbell Standing Calf Raise
 Dumbbell Standing Single Arm Curl
 Dumbbell Standing Single Arm Hammer Curl
 Dumbbell Step-Up (Low)
@@ -342,6 +364,7 @@ Freestyle Swim
 Frog Jump
 Frog Pump
 Frog Rock Backs
+Froggers
 Front Lever Hold
 Front Lever Raise
 Front Plank on Elbows
@@ -349,6 +372,7 @@ Front Raise and Pullover
 Front Squat
 Front-Foot-Elevated Split Squat
 Glute Bridge
+Glute Bridge March
 Glute Ham Raise
 Glute Kickback Machine
 Goblet Squat Prying Hold
@@ -367,6 +391,7 @@ Hang Power Clean
 Hang Snatch
 Hanging Knee Raises
 Hanging Leg Raise
+Hanging Oblique Knee Raise
 Hanging Windshield Wipers
 Heel Elevated Dumbbell Front Squat
 Heel Taps
@@ -379,6 +404,7 @@ Hip Hinge Drill
 Hip Hinge Speed Romanian Deadlift
 Hollow Body Hold
 Hollow Rock
+Inchworm Push-Up
 Incline Dumbbell Fly with Twist
 Incline Machine Chest Press
 Incline Push Up
@@ -386,12 +412,15 @@ Incline Push-Up Depth Jump
 Incline Treadmill Walk
 Indoor Cycling (Spin Bike)
 Inverted Row
+Iso-Lateral Chest Press
+Iso-Lateral Low Row
 JM Press
 Jackknife Sit-Up
 Jump Rope
 Jump Squats
 Jumping Jack
 Jumping Lunge
+Jumping Pull-Up
 Kettlebell Alternating Curtsy Lunge
 Kettlebell American Swing
 Kettlebell Around the World
@@ -403,6 +432,7 @@ Kettlebell Curl
 Kettlebell Farmers Carry
 Kettlebell Floor Press
 Kettlebell Front Raise
+Kettlebell Front Squat
 Kettlebell Goblet Curl
 Kettlebell Goblet Squat
 Kettlebell Gorilla Row
@@ -424,6 +454,7 @@ Kettlebell Snatch
 Kettlebell Spinal Jefferson Curl
 Kettlebell Suitcase Carry
 Kettlebell Sumo Deadlift
+Kettlebell Sumo Squat
 Kettlebell Swing
 Kettlebell Thruster
 Kettlebell Turkish Get-Up
@@ -440,6 +471,7 @@ L-Sit Pull-Up
 Landmine 180
 Landmine Press
 Landmine Squat
+Landmine Squat Press
 Landmine T Bar Rows
 Lat Pulldown
 Lateral Box Jump
@@ -463,9 +495,11 @@ Lying Single Arm Lateral Raise
 Lying Straight Leg Raise
 Machine 45 Degree Back Extension
 Machine 45 Degree Single Leg Press
+Machine Assisted Chin-Up
 Machine Assisted Dips
 Machine Assisted Pull Up
 Machine Back Extension
+Machine Biceps Curl
 Machine Cable V Bar Push Downs
 Machine Chest Press
 Machine Crunch
@@ -490,6 +524,7 @@ Machine Pulldown
 Machine Seated Cable Row
 Machine Seated Calf Raise
 Machine Single Leg Extension
+Machine Squat
 Machine Tricep Extension
 Machine Underhand Row
 Man Maker
@@ -514,6 +549,7 @@ Overhead Plate Raise
 Overhead Squat
 Pallof Press
 Parallel Bar Dips
+Parallel Bar Leg Raise
 Parallel Bar Support Hold
 Pause Squat
 Pendlay Row
@@ -550,6 +586,7 @@ RKC Plank
 Reverse Crunch
 Reverse Grip Barbell Curl
 Reverse Grip Incline Push-Up
+Reverse Grip Lat Pulldown
 Reverse Hack Squat
 Reverse Hyperextension
 Reverse Pec Deck
@@ -570,6 +607,7 @@ Scissor Kicks
 Seal Row
 Seated Ankle Circles
 Seated Barbell Military Press
+Seated Barbell Wrist Extension
 Seated Calf Raise
 Seated Chin Tuck Neck Retraction
 Seated Dumbbell Curl
@@ -586,6 +624,7 @@ Selectorized Overhead Press Machine
 Selectorized Torso Rotation Machine
 Shadow Boxing
 Side Plank Lateral Raise
+Side-Lying Hip Adduction
 Single Arm Dumbbell Snatch
 Single Arm Incline Lateral Raise
 Single Arm Kettlebell Military Press to Side
@@ -637,17 +676,22 @@ Snap Down Landing
 Snatch Pull
 Snatch-Grip Deadlift
 Snatch-Grip High Pull
+Sphinx Push-Up
 Spider Curl
 Spiderman Plank
+Spiderman Push-Up
 Spiderman Stretch
 Split Jerk
 Split Squat Isometric Hold
 Sprint
 Squat Thrusts
 Squat to Calf Raise
+Stability Ball Crunch
 Stability Ball Feet Elevated Push-Up
+Stability Ball Knee Tuck
 Stability Ball Leg Curl
 Stair Climber
+Stand-Ups
 Standing Alternating Dumbbell Overhead Press
 Standing Cable Hip Abduction
 Standing Calf Raise (Machine)
@@ -656,6 +700,7 @@ Standing Dumbbell Overhead Press
 Standing High-to-Low Cable Chop
 Standing Neutral Grip Dumbbell Overhead Press
 Standing Wall Shoulder Opening Stretch
+Star Jump
 Steady State Ride
 Steady-State Rowing Machine
 Step-Up with Knee Drive
@@ -721,12 +766,14 @@ Svend Press
 Swim Kick Drill
 Swim Pull Drill
 Swim Sprint Intervals
+T Push-Up
 Tate Press
 Tempo Run
 Thomas Test Hip Extension
 Thoracic Extension over Foam Roller
 Tibialis Raise
 Timed Side Hop Test
+Tire Flip
 Toe Touch Crunch
 Toes-to-Bar
 Towel Doorframe Row
@@ -751,10 +798,16 @@ Walking Knee Hugs
 Walking Lunge
 Walking Lunge with Twist
 Wall Ball
+Wall Push-Up
 Wall Sit
 Wall Walk
+Weighted Chin-Up
+Weighted Crunch
+Weighted Dips
 Weighted Parallel Bar Straight Leg Raise
+Weighted Plank
 Weighted Pull Ups
+Weighted Push-Up
 Wide Incline Push-Up
 Wide Push-Up
 Wide-Grip Barbell Bench Press
