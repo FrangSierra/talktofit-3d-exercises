@@ -261,6 +261,224 @@ def seal_row(e):
         own=legs, leg='fk', af='c', arm='own', own_arm=row))
 
 
+def bench_dips(e):
+    def on_edge(f, k, sign, sh, p, C):
+        Q = pitch(13) @ roll(-sign * (5 if f.S > .97 else 3)) @ around(k, -sign * X, f.b)(Z)
+        grip = V(sign * .25 * f.S, .46 * f.S + (.0589 if f.S > .97 else .0541), 0)
+        x, y, z = p['el' + k]
+        return grip, lambda axis: Q, V(sign * x, y, z)
+
+    s = e['spec']
+    e['rig'] = 'palm-bend'
+    s['base'] = dict(s['base'], fz=.94, fy=.00055)
+    s['keys'] = [dict(hip=(0, .553, .194), lean=-6), dict(hip=(0, .386, .207), lean=-4)]
+
+    # Keep the palms planted even when the shoulders shrug.
+    def hips(sw, p):
+        return (p['hip'] - Y * (p['shR'][1] + (0 if p['S'] > .97 else .012))) * p['S']
+
+    s['modes'] = dict(root='sit', still=False, sit=[('hips', hips, a) for a in (Y, Z)], arm='own',
+                      own_arm=on_edge, asis=True, touch=True)
+
+
+def jumping_jack(e):
+    # Keep a soft elbow and finish in a high V. The overhead skin distributes
+    # the lift across the shoulder instead of pulling the lat up with the arm.
+    e['rig'] = 'overhead'
+    s = e['spec']
+    s['keys'][2] = dict(s['keys'][2], u=(.56, 1, .12), el=(.65, -.2, -1),
+                        eb=14, sh=(0, -.031, 0))
+
+
+def seated_calf(e):
+    def bench(g):
+        c = V(0, .42 * g.S, -.68 * g.S)
+        g.slab(c, Y, (.34, .94, .08))
+        g.feet(c, c[2] - .36, c[2] + .36)
+        g.box([0, .03 * g.S, .24 * g.S], [.5, .06 * g.S, .26 * g.S], FRAME, .012)
+
+    def step(k, sw, p):
+        # Rock over the balls of the feet, allowing the toes to take the load at the top.
+        b, S = p['b'], p['S']
+        F = pitch(-16 + 36 * sw)
+        pivot = V(0, .003, b.ball[2])
+        b.stand(k, F, 0, 0)
+        ankle = V((1 if k == 'R' else -1) * .145, 0, .14) * S + F @ (b.p['ankle' + k] * V(0, 1, 1) - pivot)
+        q = b.soles[k] @ F.T + ankle
+        d = np.maximum(.11 * S + .012 - q[:, 2], 0)
+        on = d < .012
+        ankle[1] += .06 * S - .012 + (np.sqrt(.012**2 - d[on]**2) - q[on, 1]).max() + .0007
+        sole = ankle - F @ (b.p['ankle' + k] * V(0, 1, 1) - V(0, .003, .5 * (b.toe + b.heel)))
+        return sole, F @ Y, F @ Z
+
+    # Each solve places the next grip from the current thigh skin. Follow
+    # the flat end of the library dumbbell and its rounded outer bevel.
+    def thigh(f, w, m, pose):
+        f.weights = {}
+        for k in 'LR':
+            at = w['knee' + k] - Z * .067
+            q = skin_part(f.b, ('thigh' + k,), 1).pose(m)
+            r = np.linalg.norm((q - at)[:, [0, 2]], axis=1)
+            near = r < .0765
+            at[1] = (q[near, 1] + np.interp(r[near], [.069, .0735, .076], [.1225, .1195, .115])).max() + .0015
+            f.weights[k] = at
+        seat = skin_part(f.b, ('pelvis', 'thigh'), 1).pose(m)
+        return Y * seat[(abs(seat[:, 0]) < .16) & (seat[:, 2] < -.21 * f.S), 1].min()
+
+    def hold(f, k, sign, sh, p, C):
+        at = getattr(f, 'weights', {}).get(k, V(.12 * sign, .78, -.07))
+
+        def hand(axis):
+            x = -sign * Y
+            y = unit(axis * V(1, 0, 1))
+            return np.stack([x, y, np.cross(x, y)], 1) @ f.b.p['gripR' + k].T
+
+        return at, hand, V(.08 * sign, -1, -.65)
+
+    s = e['spec']
+    e['gear'] = bench
+    s['base'] = dict(s['base'], fo=0, kn=(.14, 1, .3), lean=0, sh=(0, .03, .074))
+    s['keys'] = [dict(sw=0), dict(sw=1)]
+    s['modes'] = dict(root='sit', still=False, leg='on', step=step, arm='own', own_arm=hold, asis=True, touch=True,
+                      own=lambda S: dict(hip=(0, .53 * S, -.40 * S)), sit=[(thigh, lambda sw, p: Y * (.42 * p['S'] + .0007), Y)])
+
+
+def horizontal_press(e):
+    single = e['id'] == 'single-leg-press'
+    legs = ('footR',) if single else ('footL', 'footR')
+    normal, up = pitch(-6) @ Z, pitch(-6) @ Y
+    back = pitch(-28) @ Z
+
+    def seat_height(S):
+        return (.402 if S > .97 else .378) if single else .417 * S
+
+    def machine(g):
+        # The sole-facing surface is 15 mm behind the centre of the moving box.
+        feet = skin_part(g.b, legs, 1)
+
+        def plate(i):
+            q = feet.pose(g.M[i])
+            h = g.at('ankleR', i) @ up + .045
+            return normal * ((q @ normal).max() + .0158) + up * h
+
+        g.move(1, .56, .03, FRAME, lambda i: plate(i) - .22 * up, lambda i: plate(i) + .22 * up)
+
+        def axle(i):
+            return V(0, .265, plate(i)[2] + .075)
+
+        # The upright arm slides along twin guides. Its lower section takes
+        # up the small height change as the feet move up the incline.
+        g.move(1, .09, .09, FRAME, axle, lambda i: axle(i) + Y * .16)
+        g.move(1, .07, .07, FRAME, lambda i: axle(i) + Y * .10, lambda i: plate(i) + .075 * Z + .13 * Y)
+        for h in (-.12, .12):
+            g.rod(lambda i: plate(i) + h * up, lambda i: plate(i) + .075 * Z + h * Y, .026, FRAME)
+        g.move(1, .46, .07, FRAME, lambda i: axle(i) - Z * .085, lambda i: axle(i) + Z * .085)
+        for x in (-.18, .18):
+            g.beam([x, .20, .04], [x, .20, .76], .06)
+            for z in (.04, .76):
+                g.beam([x, .03, z], [x, .20, z], .06)
+        for z in (.04, .76, -.72):
+            g.box([0, .03, z], [.45, .06, .08])
+        g.beam([0, .03, -.72], [0, .03, .76], .08, .06)
+        g.rod(axle, lambda i: axle(i) - .60 * X, .018, FRAME)
+        g.beam([0, .03, -.72], [-.60, .03, -.72], .06)
+        pulley = g.tower(-.52, .265, x=-.60)
+        g.cable(pulley, lambda i: axle(i) - .60 * X)
+
+        height = seat_height(g.S)
+        centre = V(0, height, -.424 * g.S)
+        g.slab(centre, Y, (.308, .42, .07))
+        g.beam([0, .03, centre[2]], centre - .055 * Y, .08)
+        rear = skin_part(g.b, ('chest', 'pelvis', 'head'), 1)
+        base = V(0, height, 0)
+        contact = min(((rear.pose(m) - base) @ back).min() for m in g.M)
+        base += Z * (contact - .0006) / back[2]
+        spine = pitch(-28) @ Y
+        g.slab(base + .405 * spine, back, (.36, .81, .07))
+        g.beam([0, .03, -.72], base - .04 * back + .17 * spine, .065)
+        for k in 'LR':
+            hand = g.grip(k, 0)
+            axis = g.across(k, 0)
+            direction = axis * np.sign(-axis[1]) if single else Z
+            end = hand + .105 * direction
+            g.tube(hand - .065 * direction, end, .015)
+            g.beam(end, [end[0], .12, end[2]], .035)
+            g.beam([end[0], .12, end[2]], [0, .12, centre[2]], .035)
+
+    s = e['spec']
+    if single:
+        # Keep the leg angles and stroke. Ground the idle heel and set the
+        # side grips wide enough to clear the outside of the resting thigh.
+        s['base'] = dict(s['base'], u=(.36, -1, .12))
+        s['modes'] = dict(s['modes'], own=lambda S: dict(hip=(0, .5273 if S > .97 else .5334, -.45)))
+    else:
+        def seated(f, w, m, pose):
+            q = skin_part(f.b, ('pelvis', 'thigh'), 1).pose(m)
+            return Y * q[abs(q[:, 0]) < .14, 1].min()
+
+        def rested(f, w, m, pose):
+            q = skin_part(f.b, ('chest', 'pelvis', 'head'), 1).pose(m)
+            return Z * (q @ back).min() / back[2]
+
+        def hold(k, sw, p):
+            return V(.28 if k == 'R' else -.28, .52, -.345) * p['S'], Z
+
+        s['base'] = dict(s['base'], fo=0, el=(.32, -.6, -1))
+        s['modes'] = dict(s['modes'], root='sit', still=False, arm='on', hold=hold, sit=[
+            (seated, lambda sw, p: Y * (seat_height(p['S']) + .0007), Y),
+            (rested, lambda sw, p: Z * (-.34 if p['S'] > .97 else -.31), Z)])
+    e.update(gear=machine, camera=(1, .62, -.48))
+
+
+def halo(e):
+    def circle(f, k, sign, sh, p, C):
+        a = 2 * np.pi * p['t']
+        u, v = np.cos(a), np.sin(a)
+        # Work in the chest plane so the horns stay together as the spine moves.
+        i = round(p['t'] * f.n)
+        shift = f.shift(sign, f.last[i, k], C, p['sh' + k]) if (i, k) in f.last else 0
+        neck = sh + C @ (f.b.p['neck'] - f.b.p['shoulder' + k] - shift)
+        height = .418 - .205 * max(0, -u)**2 - .40 * max(0, u)**2
+        forward = .07 + .322 * u + .18 * max(0, u) * v**2
+        grip = V(.066 * sign - .11 * v, height, forward)
+        axis = C @ unit(V(0, u, -v**2))
+        pole = V(.82 * sign, .6 - .8 * u, .9)
+
+        def hand(direction):
+            x = -sign * axis
+            y = unit(direction - axis * (axis @ direction))
+            return np.stack([x, y, np.cross(x, y)], 1) @ f.b.p['gripR' + k].T
+
+        return neck + C @ grip * f.S, hand, C @ pole
+
+    s = e['spec']
+    s['base'] = dict(s['base'], sh=(0, .032, 0))
+    s['modes'] = dict(arm='own', own_arm=circle, af='c', asis=True, touch=True)
+
+
+def zercher(e):
+    def bar(g):
+        # Both upper arms follow the rib cage. The shaft travels with the
+        # inside of the elbows, independently of the clenched hands.
+        offset = V(0, .1115, .020) if g.S > .97 else V(0, .109, .018)
+
+        def centre(i):
+            elbows = (g.at('elbowL', i) + g.at('elbowR', i)) / 2
+            return elbows + g.W[i]['pose']['chest'] @ offset
+
+        g.carry('gym-held-bar', lambda i: (np.eye(3), centre(i)))
+        # Include the shaft extent in the camera bounds.
+        g.rod(lambda i: centre(i) - 1.09 * X, lambda i: centre(i) + 1.09 * X, .006, FRAME)
+
+    s = e['spec']
+    s['base'] = dict(s['base'], u=(-.24, -1, 1.02), el=(.03, -1, -.4), eb=89, tw=58,
+                     fw=.161, fo=29, kn=(.83, 0, 1))
+    s['keys'] = [dict(drop=.005, lean=1), dict(drop=.278, lean=12)]
+    s['modes'] = dict(af='c', load=.17, own=lambda S: dict(u=(-.05, -1, 1.02), el=(.16, -1, -.4)) if S < .97 else {},
+                      asis=True, touch=True)
+    e.update(prop=None, gear=bar, bar=(0, 0, 0), camera=(1, .32, .62))
+
+
 for exercise in ALL:
     name = exercise['id']
     if name in ('sit-up', 'dumbbell-situp', 'decline-sit-up'):
@@ -277,3 +495,15 @@ for exercise in ALL:
         wall_sit(exercise)
     elif name == 'seal-row':
         seal_row(exercise)
+    elif name == 'bench-dips':
+        bench_dips(exercise)
+    elif name == 'jumping-jack':
+        jumping_jack(exercise)
+    elif name == 'seated-calf-raise':
+        seated_calf(exercise)
+    elif name in ('machine-horizontal-leg-press', 'single-leg-press'):
+        horizontal_press(exercise)
+    elif name == 'kettlebell-halo':
+        halo(exercise)
+    elif name == 'zercher-squat':
+        zercher(exercise)
