@@ -181,6 +181,14 @@ def of(e):
         if i == 'star-jump': return [stiff(), half('Arms stop too early', 'shoulders', .55, only=('u',)), tip(20, 'Chest falls forward', 1.)]
         if i == 'dumbbell-clean': set_ = 'n_power'
         if i == 'dumbbell-overhead-carry': return [M('side', 'Body tips to one side', 'torso', 'front', add(1, 1, side=13)), M('bent', 'Overhead elbow bends', 'elbows', 'home', add(1, 1, 'L', eb=38))]
+        if i == 'dumbbell-side-lying-external-rotation': return [drift((.6, 0, 0), 'Elbow lifts off the ribs'), half('Forearm stops too early', 'shoulders'), TEMPO]
+        if i == 'weighted-plank': return core(e, has, arm)
+        if i == 'kettlebell-front-squat': set_ = 'a_squat'
+        if i == 'band-triceps-extension': return [drift((.5, 0, 0), 'Elbows spread apart', 1.), half('Arms do not straighten', 'elbows'), TEMPO]
+        if i == 'stability-ball-crunch': return [neck(32, .2, 'Chin tucks to the chest'), half('Shoulders barely lift', 'torso'), TEMPO]
+        if i == 'stability-ball-knee-tuck': return [half('Knees stop too early', 'hips'), neck(), TEMPO]
+        if i == 'tire-flip': return [knees(.28), neck(-23, 1, 'Head tips too far back')]
+        if i == 'arm-ergometer': return [tip(18, 'Torso leans into the crank', 1.), shrug(.04, 1.), neck(26, 1.)]
     if set_ == 'a_squat':
         shallow = half('Squat is too shallow', 'hips', .52, 'side')
         if i == 'wall-sit': return [M('high', 'Sitting too high', 'hips', 'side', each(lambda k, x: k.update(hip=num(k['hip']) + V(0, .17, 0)))), tip(16, 'Back leaves the wall', 1.), knees(.27)]

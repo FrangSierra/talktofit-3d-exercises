@@ -592,11 +592,17 @@ ex('Iso-Lateral Chest Press', 'ch fd.6 tr.6', alt({}, dict(swL=1, elL=(1, -.62, 
    hold=lever_grip((1.565, -.224), .67, ((14, 40), (11, 38)), .29, -1),
    gear=sit_machine((.55, .18), x=.50, plates=True), camera=(.68, .21, 1))
 
+def low_row(g):
+    row_machine((.32, .53), x=.46, plates=True)(g)
+    # A full-length rubber sleeve over the steel axle, exposed on both sides of the fist.
+    for k in 'LR':
+        g.handle(k, .091, RUBBER, .019)
+
 # Start below the chest pad. The plates rise as the handles sweep back to the waist.
 ex('Iso-Lateral Low Row', 'la ub.9 bi.7 rd.5 tp.4', [dict(sw=0), dict(sw=1)], 3.5, REP,
-   {**MR, 'el': (.22, -.56, -1)}, arm='on', root='fix', rig='grip',
+   {**MR, 'fz': -.02, 'el': (.12, -.56, -1)}, arm='on', root='fix', rig='grip',
    hold=lever_grip((1.345, .245), .648, ((-4, -33), (-7, -33)), .274, 1),
-   gear=row_machine((.32, .53), x=.46, plates=True), camera=(1, .26, -.62))
+   gear=low_row, camera=(1, .26, -.62))
 
 # Flat-ended rubber blocks give the supporting hand a stable base.
 def row_dumbbells(g):
@@ -662,31 +668,44 @@ def landmine_arm(f, k, s, sh, p, axes):
     # A close parallel handle on the sleeve lets both hands wrap fully around it.
     a = np.radians(p['sw' + k])
     axis = V(0, np.sin(a), -np.cos(a))
-    centre = V(0, .06, 1.80 * f.S) + 1.94 * f.S * axis
+    centre = V(0, .06, 2 * f.S) + 2.10 * f.S * axis
     return centre + s * .102 * X, around(k, axis, f.b), unit(V(s * .22, -1, -.22))
 
 def squat_press(g):
-    pivot = V(0, .06, 1.80 * g.S)
+    pivot = V(0, .06, 2 * g.S)
     landmine(z=pivot[2])(g)
     def base(k): return lambda i: g.grip(k, i) - .08 * unit(g.mid(i) - pivot)
     g.rod(base('L'), base('R'), .018, FRAME)
     for k in 'LR': g.handle(k, .08)
 
-LM_TOP = dict(lean=10, hip=(0, 0, -.024), sw=40)
+LM_TOP = dict(lean=10, hip=(0, 0, -.024), sw=36.4)
 ex('Landmine Squat Press', 'q g.9 fd.9 tr.7 ad.5 ch.5 co.5',
-   [LM_TOP, dict(drop=.232, lean=18, hip=(0, 0, -.27), sw=26),
-    dict(drop=.061, lean=14, hip=(0, 0, -.076), sw=37),
-    dict(lean=21, hip=(0, 0, .025), sw=56.5), LM_TOP],
+   [LM_TOP, dict(drop=.232, lean=18, hip=(0, 0, -.27), sw=24),
+    dict(drop=.061, lean=14, hip=(0, 0, -.076), sw=34),
+    dict(lean=21, hip=(0, 0, .025), sw=52.30), LM_TOP],
    4.4, [(0, 0), (.34, 1), (.4, 1), (.53, 2), (.67, 3), (.72, 3), (.95, 4), (1, 0)],
    {**SQUAT_FEET, 'fw': .115}, root='high', arm='own', own_arm=landmine_arm, rig='grip',
-   gear=squat_press, camera=(.36, .16, 1))
+   gear=squat_press, camera=(1, .16, .36))
 
 # --- a single bell, both fists side by side on the horizontal handle
+from copy import copy
+
+def two_hand_bell(g):
+    # The stock window is too narrow for two closed fists. Clip a wider
+    # parallel grip above it and let the bell hang from its two ends.
+    lower = copy(g)
+    lower.mid = lambda i: (lower.grip('L', i) + lower.grip('R', i)) / 2 - .09 * Y
+    bell(lower, None, 'hang')
+    width = .149 if g.S > .97 else .126
+    g.rod(lambda i: g.mid(i) - width * X, lambda i: g.mid(i) + width * X, .018, RUBBER)
+    for s in (-1, 1):
+        g.rod(lambda i: g.mid(i) + s * width * X, lambda i: g.mid(i) + s * .06 * X - .09 * Y, .012)
+
 ex('Kettlebell Sumo Squat', 'ad g.95 q.85 h.4',
-   [dict(drop=.004, lean=6, sh=(0, 0, .054)), dict(drop=.216, lean=24, bar=(-.60, .07))], 4.0, LOWER,
+   [dict(drop=.0225, lean=6, sh=(0, 0, .054)), dict(drop=.216, lean=24, bar=(-.60, .07))], 4.0, LOWER,
    {**WIDE, 'fw': .19, 'kn': (.8, .05, 1), 'th': (-1, 0, 0), 'el': (1, 0, -.12)},
-   own=lambda S: dict(gw=.0295, bar=(-.558, .204)) if S > .97 else dict(gw=.026, bar=(-.577, .174)),
-   **LONG_ARMS, rig='grip', load=.3, gear=lambda g: bell(g, None, 'hang'), camera=(.62, .21, 1))
+   own=lambda S: dict(gw=.027, bar=(-.558, .204)) if S > .97 else dict(gw=.021, bar=(-.577, .174)),
+   **LONG_ARMS, rig='grip', load=.3, gear=two_hand_bell, camera=(.62, .21, 1))
 
 
 # --- wall and floor
@@ -826,3 +845,200 @@ ex('Dumbbell Overhead Carry', 'ob co.9 sd.8 fd.8 tp.8 tr.6 fa.6', overhead_strid
    [0, .25, .5, .75], dict(fw=.034, fo=6, kn=(.08, 0, 1), uL=(.035, 1, 0),
                           elL=(1, 0, .2), twL=103, ebL=4, uR=(.21, -1, .04), ebR=14),
    flow=True, root='high', lift=0, rig='grip-rest', prop='dumbbell', held='L', camera=(-.66, .16, 1))
+
+
+# --- shoulder rotation, forearm support and front rack
+from gear import BAND, BLUE
+from sets.m_core import CROSS, ep, eplank
+from sets.j_arms import over
+
+# The elbow stays at the side. Only the direction of the forearm changes.
+ROTATION_SIDE = mirror({**SIDELIE, 'floor': .019, 'hf': 26, 'kb': 48, 'ha': 0,
+                        'uL': (.11, 1, .25), 'ebL': 85, 'tilt': 16,
+                        'uR': (.075, -1, .09), 'ebR': 90, 'twR': 90})
+ex('Dumbbell Side-Lying External Rotation', 'rd ub.5',
+   [dict(elL=(.72, 0, -1)), dict(elL=(-1, 0, -.54))], 3.6, REP, ROTATION_SIDE,
+   own=lambda S: dict(side=6 if S > .97 else .6), rig='grip-rest', prop='dumbbell-small', held='L',
+   root='rest', on=('upperR', 'chest', 'fore0R', 'thighR'), af='c', leg='fk',
+   gear=sidemat, camera=(.37, .54, 1))
+
+def plank_plate(g):
+    g.mat(-1.7, .45)
+    back_plate(g)
+
+eplank('Weighted Plank', 'co fd.5 g.4 q.3 ob.4', [ep(0), ep(1)],
+       own=lambda S: dict(pin=(0, .081, 0), hf=1.2, wr=-4) if S > .97 else dict(pin=(0, .059, 0), hf=.35),
+       gear=plank_plate, camera=(1, .46, .42))
+
+def front_bells(g):
+    for k in 'LR': bell(g, k, 'rack')
+
+ex('Kettlebell Front Squat', 'q g.8 ad.4 co.5 ub.4',
+   [dict(drop=.004), dict(drop=.246, lean=21)], 4.0, LOWER,
+   {**SQUAT_FEET, 'h': (-.014, .08, .157), 'th': (-.022, 0, -1), 'el': (.36, -1, .3)},
+   arm='ik', rig='grip', load=.3, gear=front_bells, camera=(.73, .24, 1))
+
+# From under both shoes up behind the shoulders, outside the elbows.
+def overhead_band(g):
+    def anchor(k, s):
+        return lambda i: g.sole(k, i, .004, .02) + s * .106 * X
+    g.stretch(anchor('L', -1), anchor('R', 1), .03)
+    for k, s in (('L', -1), ('R', 1)):
+        g.handle(k, .08, RUBBER, .018)
+        end = lambda i: g.grip(k, i) - s * .08 * g.across(k, i)
+        g.stretch(anchor(k, s), end, .025, BAND)
+
+over('Band Triceps Extension', overhead_band, base=dict(fw=.118, fzL=0, fzR=0, fpL=0,
+     fy=.008, lean=8, drop=.012, u=(.15, 1, .04)), keys=[dict(eb=110), dict(eb=6)],
+     camera=(1, .20, -.54))
+
+# --- stability ball
+def swiss_ball(g, radius, z, support):
+    # Compress the ball until its upper surface touches the loaded skin.
+    r = radius * g.S
+    skin = skin_part(g.b, support, 2)
+    def top(i):
+        x, y, dz = (skin.pose(g.M[i]) - z(i) * Z).T
+        d = (x*x + dz*dz) / r**2
+        inside = d < 1
+        height = 2 * y[inside] / (1 + np.sqrt(1 - d[inside]))
+        return V(0, min(height.min(initial=2*r), 2*r), z(i))
+    g.move(2, 2*r, 2*r, BLUE, lambda i: z(i) * Z, top)
+
+def lumbar_ball(g):
+    swiss_ball(g, .285, lambda i: -.62 * g.S, ('pelvis', 'chest', 'thigh'))
+
+ex('Stability Ball Crunch', 'co ob.5 hf.3', [dict(bend=-15, nod=4), dict(bend=23, nod=11)],
+   3.4, REP, {**CROSS, 'uL': (.30, -.47, .83), 'uR': (.30, -.83, .67),
+              'hip': (0, .60, -.41), 'fw': .102, 'fo': 9, 'lean': -77,
+              'kn': (.16, 1, .35)}, root='fix', af='c', gear=lumbar_ball, camera=(1, .28, .41))
+
+def rolling_ball(g):
+    # The ball rolls from below the shins toward the feet.
+    swiss_ball(g, .285, lambda i: g.limb('L', .58, i=i)[2], ('thigh', 'shin', 'foot'))
+
+ex('Stability Ball Knee Tuck', 'co hf.7 fd.5', [dict(lean=92, hf=2, kb=4),
+   dict(lean=135, hf=135, kb=114, bend=3)], 3.8, REP,
+   dict(h=(.193, 0, 0), el=(.65, 0, -1), pin=(0, .574, -.09), ha=1, ap=51, nod=-8),
+   own=lambda S: {} if S > .97 else dict(h=(.155, 0, 0), pin=(0, .556, -.09)),
+   root='pin', at='shoulders', leg='fk', arm='flat', gear=rolling_ball, camera=(1, .32, .43))
+
+
+# --- tyre. Two flips return each tread to its starting orientation.
+# Track the lifter's steps as in the carries. The far edge takes the load
+# until the tyre passes vertical, then the opposite side falls away.
+FLIP_TIMES = [0, .08, .18, .27, .33, .39, .46, .52, .57, .61, .65, 1]
+FLIP_ANGLES = [0, 0, 14, 33, 48, 65, 86, 107, 126, 149, 180, 180]
+
+def tyre_pose(p):
+    t = 2 * p['t']
+    a = np.interp(t % 1, FLIP_TIMES, FLIP_ANGLES)
+    R = pitch(a)
+    up, across = abs(R[1, 1]), abs(R[1, 2])
+    height = max(.485 * across + .079 * up + .145, .585 * across + .30 * up + .04)
+    return V(0, height, p['bar'][1]) * p['S'], R, int(t) % 2, a
+
+def tyre(g):
+    frames = g.over(lambda i: tyre_pose(g.W[i]['p']))
+    def point(v):
+        def at(i):
+            c, R, flip, _ = frames[i]
+            return c + R @ (v * V(1, -1, -1) if flip else v) * g.S
+        return at
+
+    # Two rounded sidewalls, an open centre and raised tread blocks.
+    def radial(j):
+        a = np.pi * j / 14
+        return np.sin(a) * X + np.cos(a) * Z
+    for j in range(28):
+        for s in (-1, 1):
+            a = .485 * radial(j - .15) + s * .079 * Y
+            b = .485 * radial(j + 1.15) + s * .079 * Y
+            g.rod(point(a), point(b), .145 * g.S, RUBBER)
+        # Deep lugs raise the sidewall off the floor for the fingers.
+        if j % 14:
+            lug = .30 if j % 14 in (1, 7, 13) else .136
+            g.rod(point(.60 * radial(j) - lug * Y), point(.60 * radial(j) + lug * Y),
+                  .04 * g.S, 0x454D56)
+            if lug == .30:
+                for s in (-1, 1):
+                    end = .60 * radial(j) + s * lug * Y
+                    g.move(2, .08 * g.S, .08 * g.S, 0x454D56, point(end - .04 * Y), point(end + .04 * Y))
+
+def tyre_hand(f, k, s, sh, p, axes):
+    # Scoop under the tread with long arms. Release the lip before turning
+    # the palms forward against the sidewall for the final shove.
+    c, R, _, angle = tyre_pose(p)
+    if 2 * p['t'] % 1 > .68: R, angle = np.eye(3), 0  # approach the next edge
+    side = V(s, 1, 1)
+    x, z = (.36, -.434) if f.S > .97 else (.318, -.474)
+    lift = c + R @ V(s * x, -.278, z) * f.S
+    depth = (.29 if f.S > .97 else .284) + .052 * max(0, R[1, 1])
+    push = c + R @ V(s * .248, -depth, -.48) * f.S
+    t = np.clip(p['fl' + k], 0, 1)
+    hand = (1 - t) * lift + t * push - .38 * t * (1 - t) * f.S * Z
+    under = R @ yaw(-s * 17) @ around(k, s * X, f.b)(Z)
+    forward = pitch(max(-65, angle - 158)) @ around(k, -s * X, f.b)(Z)
+    edge = around(k, Y, f.b)(Z)
+    q = blend(under, edge, 2*t) if t < .5 else blend(edge, forward, 2*t - 1)
+    free = np.clip(p['sw' + k], 0, 1)
+    pole = unit(side * p['el' + k])
+    if free:
+        at, turn, _ = f.fk(k, s, sh, unit(side * p['u' + k]), pole, 12, 88, 0)
+        arc = .33 * Y - .53 * Z if t < .5 else -.38 * Z
+        hand = (1 - free) * hand + free * at + free * (1 - free) * arc
+        q = blend(q, turn(Z), free)
+    return hand, lambda axis: q, pole
+
+def flip_step(y, z, lean, centre, nod=None, **kw):
+    return dict(hip=(0, y, z), lean=lean, bar=(0, centre), nod=-.21 * lean if nod is None else nod, **kw)
+
+FLIP_START = flip_step(.295, -.18, 66, .986, nod=-29, fp=19)
+FLIP = [
+    (0, FLIP_START), (.08, FLIP_START),
+    (.18, flip_step(.51, -.107, 53, .936, nod=-23, fp=26, fz=-.09)),
+    (.27, flip_step(.776, .005, 42, .914, fl=.015, fpL=31, fzL=-.18,
+                    fpR=25, fyR=.045, fzR=-.105, knR=(.84, 0, 1))),
+    (.33, flip_step(.835, .01, 32, .872, fl=.45, fpL=29, fzL=-.30, fzR=.082, knR=(.7, 0, 1))),
+    (.39, flip_step(.787, .015, 26, .915, fl=.93, fpL=33, fzL=-.44, fzR=.18)),
+    (.46, flip_step(.798, .035, 24, .83, fl=1, fpL=35, fzL=-.38, fzR=.135)),
+    (.52, flip_step(.82, .055, 24, .902, fl=1, fpL=30, fzL=-.34, fzR=.10)),
+    (.57, flip_step(.871, .04, 19, .93, fl=1, sw=1, u=(.14, -.27, 1), fyL=.09, fzL=-.10)),
+    (.61, flip_step(.906, 0, 13, 1.13, fl=1, sw=1, u=(.13, -.64, 1), fzL=.11, fzR=-.14)),
+    (.65, flip_step(.906, 0, 8, 1.25, fl=1, sw=1, u=(.17, -1, .34), fzL=.15, fzR=-.23)),
+    (.73, flip_step(.927, 0, 3, 1.04, sw=1, fyR=.07, fzR=-.06)),
+    (.80, flip_step(.905, -.03, 9, .97, sw=1)),
+    (.91, flip_step(.49, -.16, 54, .98, sw=1, u=(.4, -1, -.04)))]
+seq('Tire Flip', 'g q.9 h.8 ca.5 co.7 ub.6 ch.6 fd.5 tr.5',
+    [((j + t) / 2, key) for j in range(2) for t, key in FLIP], 11.6,
+    dict(fw=.124, fo=18, kn=(.38, 0, 1), el=(.12, -.02, -1)),
+    arm='own', own_arm=tyre_hand, root='fix', rig='palm-bend', gear=tyre,
+    camera=(1, .35, .43), fast=True)
+
+# --- seated arm cycle. Opposite cranks share one shoulder-height axle.
+def crank_grip(k, sw, p):
+    s = -1 if k == 'L' else 1
+    a = 2 * np.pi * p['t']
+    return V(.204 * s, 1.015 + .146 * s * np.cos(a), .137 + .146 * s * np.sin(a)) * p['S'], -s * X
+
+def arm_cycle(g):
+    seat = g.pad(('pelvis', 'thigh'), Y, (.41, .40, .085), centre=g.at('hips') + .025 * Z)
+    axle = V(0, 1.015, .137) * g.S
+    g.beam(seat - .075 * Y, V(0, .04, seat[2]), .075)
+    g.box([0, .035, seat[2]], [.59, .07, .10])
+    g.box([0, .035, .46], [.68, .07, .10])
+    g.beam([0, .04, seat[2]], [0, .04, .46], .075)
+    g.beam([0, .04, .46], axle + .16 * Z, .085)
+    g.box(axle + .13 * Z, [.17, .24, .36], DARK, .04)
+    g.tube(axle - .115 * X, axle + .115 * X, .047)
+    g.box(axle + .16 * Y + .17 * Z, [.22, .14, .055], FRAME)
+    g.box(axle + .16 * Y + .14 * Z, [.17, .095, .01], 0x3D6169)
+    for k, s in (('L', -1), ('R', 1)):
+        def hub(i, s=s): return axle + .105 * s * X
+        def end(i, k=k, s=s): return V(.105 * s, *g.grip(k, i)[1:])
+        g.rod(hub, end, .022, FRAME)
+        g.rod(end, lambda i: g.grip(k, i) + .084 * s * X, .017, RUBBER)
+
+ex('Arm Ergometer', 'fd ch.8 tr.8 bi.7 ub.6 la.5 co.4', [{}, {}], 1.65, HOLD,
+   {**MR, 'fz': .12, 'lean': 3, 'el': (.44, -1, -.65), 'th': (-1, 0, 0)},
+   arm='on', hold=crank_grip, root='fix', rig='grip', gear=arm_cycle, camera=(.95, .25, .6))
