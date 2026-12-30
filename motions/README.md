@@ -26,6 +26,8 @@ python3 motions/files.py                 # every clip has its equipment files
 
 `bodies.py` prepared the bodies in `data/rigs` once, from the original models. You do not need it to change a movement.
 
+Both figures are neutral fitness mannequins, without nipples, genitals or other sexual detail. Keep them that way in every new or changed body, skin or render. Run `python3 motions/chest.py --check` (numpy and Pillow). It checks both sides of every rig and fails on a bump, sharp change in normals, skin spot or missing fibres. Inspect both figures from the front, three quarters, side, above and below for smooth curves and continuous muscle fibres.
+
 `wrist.py` made `body-palm-bend-*` (an open hand on a wrist that bends back, for hands planted on the floor) from those bodies, `rest.py` made `body-grip-rest-*` (one fist, one open hand at rest), and `skin.py` retouched the wrists in `data/skins`. You do not need them either.
 
 The machines come from [gym3d](https://github.com/devteamdrew/gym3d). `GYM3D=<checkout> node tools/gym3d/export.mjs [piece]` exports them again.
