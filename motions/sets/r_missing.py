@@ -103,7 +103,7 @@ def clean_arm(f, k, s, sh, p, chest):
 
 def clean_fit(S):
     # The left and right deltoid surfaces are slightly asymmetric on both rigs.
-    if S > .97: return dict(gw=.203, kn=(.44, 0, 1), shR=(0, .011, .079), shL=(0, .004, .077))
+    if S > .97: return dict(gw=.203, kn=(.44, 0, 1), shR=(-.008, .008, .072), shL=(0, .004, .077))
     return dict(gw=.19, kn=(.30, 0, 1), shR=(0, .005, .062), shL=(0, .001, .059))
 
 TURN = dict(drop=.085, lean=6, bar=(-.07, .25), el=(.34, -.78, -.19), sh=(0, 0, 0))
@@ -221,7 +221,7 @@ from gear import PAD, STRAP
 from sets.i_raise import front, raise_
 from sets.j_arms import HM, wrist
 from sets.l_pulls import PM, CHIN, pullup, rack, assisted
-from sets.m_core import DIP, DK, UPB
+from sets.m_core import DIP, DK
 
 ON_BAND = {**SW, 'fy': .008, 'drop': 0}
 def standing_band(g, hammer=False):
@@ -291,24 +291,32 @@ def chin_belt(g):
     g.rod(lambda i: link(i, -1), lambda i: link(i, 1), .007)
     g.carry('plate-front', lambda i: (yaw(90), plate(i)))
 
+# The belt moves with the hips. Its contact with the waist must never push a
+# hand off a fixed bar. reach_bar already fixes both hands' lateral positions.
 pullup('Weighted Chin-Up', CHIN_M, **CHIN, **LONG_ARMS, gear=chin_belt, lf='w', sec=3.8,
+       touch=True, axes=(0, 1, 1),
        base=dict(hf=3, kb=14, ha=5, ap=27), low=CHIN_START, top={**OVER_BAR, 'lean': -24, 'hf': 17})
 
 # --- straight-arm support and shoulder raises
+# Keep the shoulders supported above the rails. Shrugging lets the torso sink
+# between the arms while both hands stay on the rails.
 ex('Parallel Bar Leg Raise', 'co hf q.4 tr.3',
-   [{**UPB, 'hf': 2}, dict(hip=(0, 1.29, -.105), lean=-5, hf=88, bend=8)], 3.2, REP,
-   {**DIP, 'kb': 3, 'ha': .5, 'ap': 26}, own=lambda S: dict(h=(.275, 1.162 if S > .97 else 1.20, 0)),
-   **{**DK, 'camera': (1, .15, .55)})
+   [dict(pin=(0, 1.765, -.032), lean=1, hf=2), dict(pin=(0, 1.748, -.132), lean=-5, hf=88, bend=8)], 3.2, REP,
+   {**DIP, 'kb': 3, 'ha': .5, 'ap': 26, 'sh': (0, -.016, 0)},
+   own=lambda S: dict(h=(.275, 1.162 if S > .97 else 1.175, 0)),
+   **{**DK, 'root': 'pin', 'at': 'shoulders', 'camera': (1, .15, .55)})
 
 def y_cables(g):
+    # The hands are widest midway up. Stagger the low pulleys in depth at the crossing.
+    x = max(g.grip('R', i)[0] for i in range(g.n)) + .075
     for s, k in ((-1, 'R'), (1, 'L')):
-        p = g.side_tower(s * 1.10, .23, .58 + s * .07)
+        p = g.side_tower(s * x, .23, .58 + s * .07)
         g.cable(p, g.d_handle(k, p))
 
 raise_('Cable Y Raise', 'sd fd.8 tp.8 ub.5 rd.4',
        a=dict(u=(.03, -1, .36), el=(.55, 0, -1), eb=8, tw=90),
        b=dict(u=(.72, .87, .42), el=(.75, -.6, -.55), eb=8, tw=90),
-       prop=None, gear=y_cables, camera=(.28, .10, 1))
+       prop=None, gear=y_cables, camera=(.045, .065, 1))
 
 front('Band Front Raise', a=dict(u=(.06, -1, .22), el=(0, 0, -1), eb=8, tw=175),
       b=dict(u=(.04, -.08, 1), el=(0, -1, 0), eb=8, tw=175),
@@ -410,7 +418,7 @@ def dip_belt(g):
 ex('Weighted Dips', 'ch tr.9 fd.6',
    [dict(hip=(0, 1.295, -.004), lean=4), dict(hip=(0, 1.055, -.065), lean=34, hf=25, nod=-9)],
    3.6, LOWER, {**DIP, 'ha': 6, 'kb': 78}, own=lambda S: dict(h=(.275, 1.162 if S > .97 else 1.196, 0)),
-   **{**DK, 'gear': dip_belt, 'camera': (1, .17, .72)})
+   touch=True, **{**DK, 'gear': dip_belt, 'camera': (1, .17, .72)})
 
 # Keep the palms down. The feet pass outside the arms and land either side of the hands.
 FROG_OFF = dict(hip=(0, .487, -.20), lean=84, fw=.085, fo=6, fp=70, fz=-.997, fy=.042, kn=(.42, -.6, 1), nod=-9)
