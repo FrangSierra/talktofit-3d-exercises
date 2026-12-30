@@ -674,6 +674,9 @@ def landmine_arm(f, k, s, sh, p, axes):
 def squat_press(g):
     pivot = V(0, .06, 2 * g.S)
     landmine(z=pivot[2])(g)
+    # The camera caps the depth it allows beyond the lifter. Reserve lateral
+    # space for the far two corners of the base, without adding any faces.
+    g.mesh.add([[-.7, .15, 0], [.7, .15, 0]], [Y, Y], [], DARK)
     def base(k): return lambda i: g.grip(k, i) - .08 * unit(g.mid(i) - pivot)
     g.rod(base('L'), base('R'), .018, FRAME)
     for k in 'LR': g.handle(k, .08)
@@ -685,27 +688,16 @@ ex('Landmine Squat Press', 'q g.9 fd.9 tr.7 ad.5 ch.5 co.5',
     dict(lean=21, hip=(0, 0, .025), sw=52.30), LM_TOP],
    4.4, [(0, 0), (.34, 1), (.4, 1), (.53, 2), (.67, 3), (.72, 3), (.95, 4), (1, 0)],
    {**SQUAT_FEET, 'fw': .115}, root='high', arm='own', own_arm=landmine_arm, rig='grip',
-   gear=squat_press, camera=(1, .16, .36))
+   gear=squat_press, camera=(1, .10, 1.30))
 
-# --- a single bell, both fists side by side on the horizontal handle
-from copy import copy
-
-def two_hand_bell(g):
-    # The stock window is too narrow for two closed fists. Clip a wider
-    # parallel grip above it and let the bell hang from its two ends.
-    lower = copy(g)
-    lower.mid = lambda i: (lower.grip('L', i) + lower.grip('R', i)) / 2 - .09 * Y
-    bell(lower, None, 'hang')
-    width = .149 if g.S > .97 else .126
-    g.rod(lambda i: g.mid(i) - width * X, lambda i: g.mid(i) + width * X, .018, RUBBER)
-    for s in (-1, 1):
-        g.rod(lambda i: g.mid(i) + s * width * X, lambda i: g.mid(i) + s * .06 * X - .09 * Y, .012)
-
+# The sumo deadlift's bell translates upright. Its horns are 163 mm apart
+# on both rigs. Let the thumbs follow the curve into the top of the handle.
 ex('Kettlebell Sumo Squat', 'ad g.95 q.85 h.4',
-   [dict(drop=.0225, lean=6, sh=(0, 0, .054)), dict(drop=.216, lean=24, bar=(-.60, .07))], 4.0, LOWER,
-   {**WIDE, 'fw': .19, 'kn': (.8, .05, 1), 'th': (-1, 0, 0), 'el': (1, 0, -.12)},
-   own=lambda S: dict(gw=.027, bar=(-.558, .204)) if S > .97 else dict(gw=.021, bar=(-.577, .174)),
-   **LONG_ARMS, rig='grip', load=.3, gear=two_hand_bell, camera=(.62, .21, 1))
+   [dict(drop=.0225, lean=6, sh=(0, 0, .054), bar=(-.38, .29)),
+    dict(drop=.216, lean=24, bar=(-.38, .255))], 4.0, LOWER,
+   dict(WIDE, fw=.19, kn=(.8, .05, 1), gw=.0815, th=(-.10, 1, 0), el=(.7, 0, -1)),
+   arm='bar', barf='sh', real=('gw',), rig='grip', load=.3,
+   prop='goblet-kettlebell', camera=(.62, .21, 1))
 
 
 # --- wall and floor
@@ -977,7 +969,9 @@ def tyre_pose(p):
     a = np.interp(t % 1, FLIP_TIMES, FLIP_ANGLES)
     R = pitch(a)
     up, across = abs(R[1, 1]), abs(R[1, 2])
-    height = max(.485 * across + .079 * up + .145, .585 * across + .30 * up + .04)
+    # Support the tyre on the bead, tread or rounded sidewall as it tips.
+    height = max(.332 * across + .238 * up + .084, .620 * across + .164 * up,
+                 .485 * across + .079 * up + .145)
     return V(0, height, p['bar'][1]) * p['S'], R, int(t) % 2, a
 
 def tyre(g):
@@ -988,24 +982,21 @@ def tyre(g):
             return c + R @ (v * V(1, -1, -1) if flip else v) * g.S
         return at
 
-    # Two rounded sidewalls, an open centre and raised tread blocks.
+    # The continuous bead leaves room for the fingers under the outside edge.
     def radial(j):
         a = np.pi * j / 14
         return np.sin(a) * X + np.cos(a) * Z
     for j in range(28):
         for s in (-1, 1):
-            a = .485 * radial(j - .15) + s * .079 * Y
-            b = .485 * radial(j + 1.15) + s * .079 * Y
-            g.rod(point(a), point(b), .145 * g.S, RUBBER)
-        # Deep lugs raise the sidewall off the floor for the fingers.
-        if j % 14:
-            lug = .30 if j % 14 in (1, 7, 13) else .136
-            g.rod(point(.60 * radial(j) - lug * Y), point(.60 * radial(j) + lug * Y),
-                  .04 * g.S, 0x454D56)
-            if lug == .30:
-                for s in (-1, 1):
-                    end = .60 * radial(j) + s * lug * Y
-                    g.move(2, .08 * g.S, .08 * g.S, 0x454D56, point(end - .04 * Y), point(end + .04 * Y))
+            for radius, offset, rubber in ((.485, .079, .145), (.332, .238, .084)):
+                a = radius * radial(j - .15) + s * offset * Y
+                b = radius * radial(j + 1.15) + s * offset * Y
+                g.rod(point(a), point(b), rubber * g.S, RUBBER)
+            # Short paired blocks with gaps for the chest and forearms.
+            if j % 14 not in (0, 2, 12):
+                tread = .60 * radial(j)
+                g.move(1, .08 * g.S, .07 * g.S, 0x454D56,
+                       point(tread + s * .020 * Y), point(tread + s * .164 * Y))
 
 def tyre_hand(f, k, s, sh, p, axes):
     # Scoop under the tread with long arms. Release the lip before turning
@@ -1035,13 +1026,14 @@ def tyre_hand(f, k, s, sh, p, axes):
 def flip_step(y, z, lean, centre, nod=None, **kw):
     return dict(hip=(0, y, z), lean=lean, bar=(0, centre), nod=-.21 * lean if nod is None else nod, **kw)
 
-FLIP_START = flip_step(.295, -.18, 66, .986, nod=-29, fp=19)
+FLIP_START = flip_step(.317, -.17, 66, .986, nod=-29, fp=19, kn=(.88, 0, 1), sh=(0, .01, .032))
 FLIP = [
-    (0, FLIP_START), (.08, FLIP_START),
-    (.18, flip_step(.51, -.107, 53, .936, nod=-23, fp=26, fz=-.09)),
-    (.27, flip_step(.776, .005, 42, .914, fl=.015, fpL=31, fzL=-.18,
+    (0, FLIP_START), (.04, FLIP_START), (.08, FLIP_START),
+    (.12, flip_step(.368, -.154, 62, .969, nod=-27, fp=22, fz=-.032, kn=(.69, 0, 1), sh=(0, .005, .015))),
+    (.18, flip_step(.423, -.094, 53, .945, nod=-23, fp=26, fz=-.09, kn=(.49, 0, 1))),
+    (.27, flip_step(.643, .002, 42, .920, fl=.015, fpL=31, fzL=-.18,
                     fpR=25, fyR=.045, fzR=-.105, knR=(.84, 0, 1))),
-    (.33, flip_step(.835, .01, 32, .872, fl=.45, fpL=29, fzL=-.30, fzR=.082, knR=(.7, 0, 1))),
+    (.33, flip_step(.775, .01, 32, .872, fl=.45, fpL=29, fzL=-.30, fzR=.082, knR=(.7, 0, 1))),
     (.39, flip_step(.787, .015, 26, .915, fl=.93, fpL=33, fzL=-.44, fzR=.18)),
     (.46, flip_step(.798, .035, 24, .83, fl=1, fpL=35, fzL=-.38, fzR=.135)),
     (.52, flip_step(.82, .055, 24, .902, fl=1, fpL=30, fzL=-.34, fzR=.10)),
@@ -1050,7 +1042,10 @@ FLIP = [
     (.65, flip_step(.906, 0, 8, 1.25, fl=1, sw=1, u=(.17, -1, .34), fzL=.15, fzR=-.23)),
     (.73, flip_step(.927, 0, 3, 1.04, sw=1, fyR=.07, fzR=-.06)),
     (.80, flip_step(.905, -.03, 9, .97, sw=1)),
-    (.91, flip_step(.49, -.16, 54, .98, sw=1, u=(.4, -1, -.04)))]
+    (.91, flip_step(.49, -.16, 54, .98, sw=1, u=(.4, -1, -.04))),
+    # Settle into the stance before taking the weight on the next flip.
+    (.96, flip_step(.34, -.174, 65, .99, nod=-28, fp=18, kn=(.85, 0, 1),
+                    sh=(0, .01, .03), sw=.42, u=(.37, -1, .09)))]
 seq('Tire Flip', 'g q.9 h.8 ca.5 co.7 ub.6 ch.6 fd.5 tr.5',
     [((j + t) / 2, key) for j in range(2) for t, key in FLIP], 11.6,
     dict(fw=.124, fo=18, kn=(.38, 0, 1), el=(.12, -.02, -1)),
