@@ -28137,5 +28137,2789 @@
   "frames": 57,
   "fps": 30,
   "set": "r_cardio"
+ },
+ {
+  "id": "dumbbell-romanian-deadlift",
+  "name": "Dumbbell Romanian Deadlift",
+  "muscles": [
+   {
+    "name": "Hamstrings",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.65
+   },
+   {
+    "name": "Adductors",
+    "share": 0.4
+   },
+   {
+    "name": "Forearms",
+    "share": 0.35
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "push-press",
+  "name": "Push Press",
+  "muscles": [
+   {
+    "name": "Front Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.8
+   },
+   {
+    "name": "Side Delts",
+    "share": 0.7
+   },
+   {
+    "name": "Quads",
+    "share": 0.6
+   },
+   {
+    "name": "Glutes",
+    "share": 0.5
+   },
+   {
+    "name": "Traps",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "overhead-squat",
+  "name": "Overhead Squat",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Adductors",
+    "share": 0.5
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.5
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.5
+   },
+   {
+    "name": "Core",
+    "share": 0.5
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 132,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "ab-wheel-rollout",
+  "name": "Ab Wheel Rollout",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Lats",
+    "share": 0.6
+   },
+   {
+    "name": "Triceps",
+    "share": 0.4
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 126,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "smith-machine-romanian-deadlift",
+  "name": "Smith Machine Romanian Deadlift",
+  "muscles": [
+   {
+    "name": "Hamstrings",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.65
+   },
+   {
+    "name": "Adductors",
+    "share": 0.4
+   },
+   {
+    "name": "Forearms",
+    "share": 0.35
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "smith-machine-deadlift",
+  "name": "Smith Machine Deadlift",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.9
+   },
+   {
+    "name": "Quads",
+    "share": 0.6
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.7
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.4
+   },
+   {
+    "name": "Traps",
+    "share": 0.4
+   },
+   {
+    "name": "Forearms",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "barbell-single-leg-romanian-deadlift",
+  "name": "Barbell Single-Leg Romanian Deadlift",
+  "muscles": [
+   {
+    "name": "Hamstrings",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.6
+   },
+   {
+    "name": "Adductors",
+    "share": 0.4
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.3
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 132,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "smith-machine-hip-thrust",
+  "name": "Smith Machine Hip Thrust",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.7
+   },
+   {
+    "name": "Quads",
+    "share": 0.3
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "barbell-standing-calf-raise",
+  "name": "Barbell Standing Calf Raise",
+  "muscles": [
+   {
+    "name": "Calves",
+    "share": 1.0
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 84,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "sumo-squat",
+  "name": "Sumo Squat",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.95
+   },
+   {
+    "name": "Adductors",
+    "share": 0.9
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "close-grip-chin-up",
+  "name": "Close Grip Chin Up",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Biceps",
+    "share": 0.95
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.7
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "negative-pull-up",
+  "name": "Negative Pull-Up",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.8
+   },
+   {
+    "name": "Biceps",
+    "share": 0.7
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 162,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "band-pull-apart",
+  "name": "Band Pull Apart",
+  "muscles": [
+   {
+    "name": "Rear Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.9
+   },
+   {
+    "name": "Traps",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 90,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "cable-lateral-raise",
+  "name": "Cable Lateral Raise",
+  "muscles": [
+   {
+    "name": "Side Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.4
+   },
+   {
+    "name": "Traps",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "band-chest-press",
+  "name": "Band Chest Press",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Triceps",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "band-chest-fly",
+  "name": "Band Chest Fly",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "barbell-preacher-curl",
+  "name": "Barbell Preacher Curl",
+  "muscles": [
+   {
+    "name": "Biceps",
+    "share": 1.0
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "dumbbell-reverse-curl",
+  "name": "Dumbbell Reverse Curl",
+  "muscles": [
+   {
+    "name": "Forearms",
+    "share": 1.0
+   },
+   {
+    "name": "Biceps",
+    "share": 0.8
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "barbell-overhead-tricep-extension",
+  "name": "Barbell Overhead Tricep Extension",
+  "muscles": [
+   {
+    "name": "Triceps",
+    "share": 1.0
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "flutter-kicks",
+  "name": "Flutter Kicks",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.7
+   },
+   {
+    "name": "Quads",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 39,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "scissor-kicks",
+  "name": "Scissor Kicks",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.7
+   },
+   {
+    "name": "Obliques",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 90,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "lying-knee-raise",
+  "name": "Lying Knee Raise",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.7
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "heel-taps",
+  "name": "Heel Taps",
+  "muscles": [
+   {
+    "name": "Obliques",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 0.7
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "plank-shoulder-taps",
+  "name": "Plank Shoulder Taps",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Obliques",
+    "share": 0.8
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 132,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "reverse-plank",
+  "name": "Reverse Plank",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.8
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.7
+   },
+   {
+    "name": "Rear Delts",
+    "share": 0.4
+   },
+   {
+    "name": "Core",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "downward-dog",
+  "name": "Downward Dog",
+  "muscles": [
+   {
+    "name": "Hamstrings",
+    "share": 1.0
+   },
+   {
+    "name": "Calves",
+    "share": 0.8
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.5
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 150,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "childs-pose",
+  "name": "Child's Pose",
+  "muscles": [
+   {
+    "name": "Lower Back",
+    "share": 1.0
+   },
+   {
+    "name": "Lats",
+    "share": 0.8
+   },
+   {
+    "name": "Glutes",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 150,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "clean-pull",
+  "name": "Clean Pull",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Quads",
+    "share": 0.9
+   },
+   {
+    "name": "Traps",
+    "share": 0.9
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.7
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.7
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.6
+   },
+   {
+    "name": "Calves",
+    "share": 0.5
+   },
+   {
+    "name": "Forearms",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 124,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "kettlebell-clean",
+  "name": "Kettlebell Clean",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.9
+   },
+   {
+    "name": "Traps",
+    "share": 0.6
+   },
+   {
+    "name": "Forearms",
+    "share": 0.6
+   },
+   {
+    "name": "Biceps",
+    "share": 0.4
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 90,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "jumping-lunge",
+  "name": "Jumping Lunge",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.95
+   },
+   {
+    "name": "Calves",
+    "share": 0.8
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.5
+   },
+   {
+    "name": "Adductors",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 72,
+  "fps": 30,
+  "set": "r_grizzly"
+ },
+ {
+  "id": "lateral-squat",
+  "name": "Lateral Squat",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Adductors",
+    "share": 0.9
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 180,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "landmine-squat",
+  "name": "Landmine Squat",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Adductors",
+    "share": 0.5
+   },
+   {
+    "name": "Core",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "dumbbell-overhead-lunge",
+  "name": "Dumbbell Overhead Lunge",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.45
+   },
+   {
+    "name": "Adductors",
+    "share": 0.4
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.5
+   },
+   {
+    "name": "Core",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 168,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "glute-ham-raise",
+  "name": "Glute Ham Raise",
+  "muscles": [
+   {
+    "name": "Hamstrings",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.6
+   },
+   {
+    "name": "Calves",
+    "share": 0.5
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 138,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "one-arm-push-up",
+  "name": "One-Arm Push-Up",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.9
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.7
+   },
+   {
+    "name": "Core",
+    "share": 0.6
+   },
+   {
+    "name": "Obliques",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 108,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "ring-push-up",
+  "name": "Ring Push-Up",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.8
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.7
+   },
+   {
+    "name": "Core",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 90,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "ring-dips",
+  "name": "Ring Dips",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.9
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Core",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "machine-assisted-dips",
+  "name": "Machine Assisted Dips",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.9
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "svend-press",
+  "name": "Svend Press",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Triceps",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "dumbbell-squeeze-press",
+  "name": "Dumbbell Squeeze Press",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Triceps",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "dumbbell-around-the-world",
+  "name": "Dumbbell Around the World",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.7
+   },
+   {
+    "name": "Side Delts",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 150,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "handstand-hold",
+  "name": "Handstand Hold",
+  "muscles": [
+   {
+    "name": "Front Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.7
+   },
+   {
+    "name": "Traps",
+    "share": 0.6
+   },
+   {
+    "name": "Core",
+    "share": 0.6
+   },
+   {
+    "name": "Forearms",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "handstand-push-up",
+  "name": "Handstand Push-Up",
+  "muscles": [
+   {
+    "name": "Front Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.9
+   },
+   {
+    "name": "Side Delts",
+    "share": 0.7
+   },
+   {
+    "name": "Traps",
+    "share": 0.5
+   },
+   {
+    "name": "Chest",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 114,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "wall-walk",
+  "name": "Wall Walk",
+  "muscles": [
+   {
+    "name": "Front Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 0.8
+   },
+   {
+    "name": "Triceps",
+    "share": 0.7
+   },
+   {
+    "name": "Chest",
+    "share": 0.4
+   },
+   {
+    "name": "Traps",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 360,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "overhead-plate-raise",
+  "name": "Overhead Plate Raise",
+  "muscles": [
+   {
+    "name": "Front Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Side Delts",
+    "share": 0.7
+   },
+   {
+    "name": "Traps",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 114,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "kettlebell-around-the-world",
+  "name": "Kettlebell Around the World",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Obliques",
+    "share": 0.9
+   },
+   {
+    "name": "Forearms",
+    "share": 0.6
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.3
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 84,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "kipping-pull-up",
+  "name": "Kipping Pull-Up",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.9
+   },
+   {
+    "name": "Biceps",
+    "share": 0.7
+   },
+   {
+    "name": "Core",
+    "share": 0.6
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 60,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "sternum-pull-up",
+  "name": "Sternum Pull-Up",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.9
+   },
+   {
+    "name": "Biceps",
+    "share": 0.6
+   },
+   {
+    "name": "Rear Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Forearms",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "ring-pull-up",
+  "name": "Ring Pull-Up",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.9
+   },
+   {
+    "name": "Biceps",
+    "share": 0.7
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "front-lever-hold",
+  "name": "Front Lever Hold",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.7
+   },
+   {
+    "name": "Rear Delts",
+    "share": 0.5
+   },
+   {
+    "name": "Triceps",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "front-lever-raise",
+  "name": "Front Lever Raise",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.7
+   },
+   {
+    "name": "Rear Delts",
+    "share": 0.5
+   },
+   {
+    "name": "Triceps",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 132,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "21s-curl",
+  "name": "21s Curl",
+  "muscles": [
+   {
+    "name": "Biceps",
+    "share": 1.0
+   },
+   {
+    "name": "Forearms",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 270,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "plate-curl",
+  "name": "Plate Curl",
+  "muscles": [
+   {
+    "name": "Biceps",
+    "share": 1.0
+   },
+   {
+    "name": "Forearms",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "waiter-curl",
+  "name": "Waiter Curl",
+  "muscles": [
+   {
+    "name": "Biceps",
+    "share": 1.0
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "barbell-behind-the-back-wrist-curl",
+  "name": "Barbell Behind the Back Wrist Curl",
+  "muscles": [
+   {
+    "name": "Forearms",
+    "share": 1.0
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 78,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "oblique-crunch",
+  "name": "Oblique Crunch",
+  "muscles": [
+   {
+    "name": "Obliques",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 0.7
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 144,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "elbow-to-knee-crunch",
+  "name": "Elbow to Knee Crunch",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Obliques",
+    "share": 1.0
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 90,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "toe-touch-crunch",
+  "name": "Toe Touch Crunch",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 84,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "jackknife-sit-up",
+  "name": "Jackknife Sit-Up",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.7
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "hollow-rock",
+  "name": "Hollow Rock",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.7
+   },
+   {
+    "name": "Obliques",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 48,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "windshield-wipers",
+  "name": "Windshield Wipers",
+  "muscles": [
+   {
+    "name": "Obliques",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 0.9
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 138,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "hanging-windshield-wipers",
+  "name": "Hanging Windshield Wipers",
+  "muscles": [
+   {
+    "name": "Obliques",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 0.9
+   },
+   {
+    "name": "Lats",
+    "share": 0.6
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.6
+   },
+   {
+    "name": "Forearms",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "l-sit-hold",
+  "name": "L-Sit Hold",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 1.0
+   },
+   {
+    "name": "Quads",
+    "share": 0.6
+   },
+   {
+    "name": "Triceps",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "spiderman-plank",
+  "name": "Spiderman Plank",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Obliques",
+    "share": 0.9
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.5
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 150,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "plank-to-push-up",
+  "name": "Plank to Push-Up",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.9
+   },
+   {
+    "name": "Chest",
+    "share": 0.6
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 132,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "landmine-180",
+  "name": "Landmine 180",
+  "muscles": [
+   {
+    "name": "Obliques",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 0.9
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 108,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "kettlebell-snatch",
+  "name": "Kettlebell Snatch",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.9
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Traps",
+    "share": 0.7
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.6
+   },
+   {
+    "name": "Forearms",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "kettlebell-high-pull",
+  "name": "Kettlebell High Pull",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Traps",
+    "share": 0.9
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.7
+   },
+   {
+    "name": "Side Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "barbell-jump-shrug",
+  "name": "Barbell Jump Shrug",
+  "muscles": [
+   {
+    "name": "Traps",
+    "share": 1.0
+   },
+   {
+    "name": "Quads",
+    "share": 0.9
+   },
+   {
+    "name": "Glutes",
+    "share": 0.7
+   },
+   {
+    "name": "Calves",
+    "share": 0.6
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.5
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 108,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "press-under",
+  "name": "Press Under",
+  "muscles": [
+   {
+    "name": "Front Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.9
+   },
+   {
+    "name": "Quads",
+    "share": 0.7
+   },
+   {
+    "name": "Glutes",
+    "share": 0.6
+   },
+   {
+    "name": "Traps",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 166,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "burpee-over-the-bar",
+  "name": "Burpee over the Bar",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Chest",
+    "share": 0.8
+   },
+   {
+    "name": "Glutes",
+    "share": 0.7
+   },
+   {
+    "name": "Triceps",
+    "share": 0.6
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Core",
+    "share": 0.6
+   },
+   {
+    "name": "Calves",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 228,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "frog-jump",
+  "name": "Frog Jump",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.95
+   },
+   {
+    "name": "Calves",
+    "share": 0.8
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.5
+   },
+   {
+    "name": "Adductors",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 57,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "lateral-box-jump",
+  "name": "Lateral Box Jump",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Calves",
+    "share": 0.8
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.5
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 102,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "ball-slam",
+  "name": "Ball Slam",
+  "muscles": [
+   {
+    "name": "Core",
+    "share": 1.0
+   },
+   {
+    "name": "Lats",
+    "share": 0.9
+   },
+   {
+    "name": "Triceps",
+    "share": 0.6
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.5
+   },
+   {
+    "name": "Glutes",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 84,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "sprint",
+  "name": "Sprint",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.95
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Calves",
+    "share": 0.9
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 15,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "walking",
+  "name": "Walking",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Calves",
+    "share": 0.9
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 34,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "outdoor-cycling",
+  "name": "Outdoor Cycling",
+  "muscles": [
+   {
+    "name": "Quads",
+    "share": 1.0
+   },
+   {
+    "name": "Glutes",
+    "share": 0.9
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.6
+   },
+   {
+    "name": "Calves",
+    "share": 0.6
+   },
+   {
+    "name": "Hip Flexors",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 22,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "climbing",
+  "name": "Climbing",
+  "muscles": [
+   {
+    "name": "Forearms",
+    "share": 1.0
+   },
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Biceps",
+    "share": 0.7
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.7
+   },
+   {
+    "name": "Core",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 72,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "boxing",
+  "name": "Boxing",
+  "muscles": [
+   {
+    "name": "Front Delts",
+    "share": 1.0
+   },
+   {
+    "name": "Core",
+    "share": 0.9
+   },
+   {
+    "name": "Triceps",
+    "share": 0.7
+   },
+   {
+    "name": "Obliques",
+    "share": 0.7
+   },
+   {
+    "name": "Calves",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 108,
+  "fps": 30,
+  "set": "r_grizzly_b"
+ },
+ {
+  "id": "bodyweight-calf-raise",
+  "name": "Bodyweight Calf Raise",
+  "muscles": [
+   {
+    "name": "Calves",
+    "share": 1.0
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 84,
+  "fps": 30,
+  "set": "r_grizzly_c"
+ },
+ {
+  "id": "straight-bar-dips",
+  "name": "Straight Bar Dips",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.9
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.6
+   },
+   {
+    "name": "Core",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 96,
+  "fps": 30,
+  "set": "r_grizzly_c"
+ },
+ {
+  "id": "pull-up-top-hold",
+  "name": "Pull-Up Top Hold",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Biceps",
+    "share": 0.8
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.7
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly_c"
+ },
+ {
+  "id": "pull-up-middle-hold",
+  "name": "Pull-Up Middle Hold",
+  "muscles": [
+   {
+    "name": "Lats",
+    "share": 1.0
+   },
+   {
+    "name": "Biceps",
+    "share": 0.8
+   },
+   {
+    "name": "Upper Back",
+    "share": 0.7
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly_c"
+ },
+ {
+  "id": "push-up-middle-hold",
+  "name": "Push-Up Middle Hold",
+  "muscles": [
+   {
+    "name": "Chest",
+    "share": 1.0
+   },
+   {
+    "name": "Triceps",
+    "share": 0.8
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.7
+   },
+   {
+    "name": "Core",
+    "share": 0.6
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 120,
+  "fps": 30,
+  "set": "r_grizzly_c"
+ },
+ {
+  "id": "kettlebell-single-arm-swing",
+  "name": "Kettlebell Single-Arm Swing",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.95
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.6
+   },
+   {
+    "name": "Core",
+    "share": 0.5
+   },
+   {
+    "name": "Obliques",
+    "share": 0.5
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.4
+   },
+   {
+    "name": "Forearms",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 60,
+  "fps": 30,
+  "set": "r_grizzly_c"
+ },
+ {
+  "id": "kettlebell-american-swing",
+  "name": "Kettlebell American Swing",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.95
+   },
+   {
+    "name": "Front Delts",
+    "share": 0.7
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.6
+   },
+   {
+    "name": "Core",
+    "share": 0.5
+   },
+   {
+    "name": "Forearms",
+    "share": 0.4
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 78,
+  "fps": 30,
+  "set": "r_grizzly_c"
+ },
+ {
+  "id": "kettlebell-single-arm-deadlift",
+  "name": "Kettlebell Single-Arm Deadlift",
+  "muscles": [
+   {
+    "name": "Glutes",
+    "share": 1.0
+   },
+   {
+    "name": "Hamstrings",
+    "share": 0.8
+   },
+   {
+    "name": "Quads",
+    "share": 0.6
+   },
+   {
+    "name": "Lower Back",
+    "share": 0.6
+   },
+   {
+    "name": "Obliques",
+    "share": 0.4
+   },
+   {
+    "name": "Forearms",
+    "share": 0.5
+   }
+  ],
+  "mistakes": [
+   {
+    "id": "tempo",
+    "label": "Rushing the reps",
+    "region": "torso"
+   }
+  ],
+  "frames": 114,
+  "fps": 30,
+  "set": "r_grizzly_c"
  }
 ]

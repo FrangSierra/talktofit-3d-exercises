@@ -1,5 +1,7 @@
 2-to-1 Landing
+21s Curl
 90/90 Hip Switches
+Ab Wheel Rollout
 Abdominals Stretch Variation Four
 Abdominals Stretch Variation One
 Abdominals Stretch Variation Three
@@ -20,7 +22,10 @@ Back Extension
 Backpack Curls
 Backpack Row
 Backstroke Swim
+Ball Slam
 Band Assisted Pull-Up
+Band Chest Fly
+Band Chest Press
 Band Curl
 Band External Rotation
 Band Glute Bridge
@@ -32,6 +37,7 @@ Band Kneeling Pulldown
 Band Lateral Raise
 Band Leg Curl
 Band Overhead Press
+Band Pull Apart
 Band Pull Through
 Band Pullover
 Band Romanian Deadlift
@@ -49,6 +55,7 @@ Banded Eccentric Tibialis Raise
 Banded Monster Walk
 Barbell Banded Back Squat
 Barbell Behind The Back 30 Degree Shrug
+Barbell Behind the Back Wrist Curl
 Barbell Bench Press
 Barbell Bent Over Row
 Barbell Bent Over Row - Overhand
@@ -68,20 +75,25 @@ Barbell Hack Squat
 Barbell High Incline Bench Press
 Barbell Hip Thrust
 Barbell Incline Bench Press
+Barbell Jump Shrug
 Barbell Muscle Snatch
 Barbell Overhead Press
+Barbell Overhead Tricep Extension
 Barbell Power Snatch
+Barbell Preacher Curl
 Barbell Pullover
 Barbell Rack Pull
 Barbell Rear Delt Row
 Barbell Reverse Lunge
 Barbell Romanian Deadlift
 Barbell Shrug
+Barbell Single-Leg Romanian Deadlift
 Barbell Skullcrusher
 Barbell Snatch
 Barbell Spinal Jefferson Curl
 Barbell Split Squat
 Barbell Squat
+Barbell Standing Calf Raise
 Barbell Step Up Knee Drive
 Barbell Stiff Leg Deadlifts
 Barbell Thruster
@@ -102,6 +114,7 @@ Body Saw
 Bodyweight Alternating Lateral Lunge
 Bodyweight Alternating Reverse Lunges
 Bodyweight Box Squat
+Bodyweight Calf Raise
 Bodyweight Deadlift
 Bodyweight Deficit Reverse Lunge
 Bodyweight Donkey Calf Raise
@@ -116,12 +129,14 @@ Bodyweight Squat to Stand
 Bodyweight Step-Up
 Bounds
 Box Jump
+Boxing
 Bradford Press
 Breaststroke Swim
 Broad Jump
 Broomstick Pass Throughs
 Bulgarian Split Squat
 Burpee
+Burpee over the Bar
 Butterfly Swim
 Cable 30 Degree Shrug
 Cable Bar Curl
@@ -140,6 +155,7 @@ Cable High-to-Low Fly
 Cable Hip Abduction
 Cable Incline Bench Press
 Cable Kickback
+Cable Lateral Raise
 Cable Low Single Arm Lateral Raise
 Cable Low-to-High Fly
 Cable Overhead Press
@@ -177,7 +193,11 @@ Captain's Chair Knee Raise
 Cat Camel
 Chest-Supported Dumbbell Row
 Chest-Supported T-Bar Row
+Child's Pose
 Chin Ups
+Clean Pull
+Climbing
+Close Grip Chin Up
 Close Grip Incline Push-Up
 Close-Grip Barbell Curl
 Controlled Forearm Pronation Supination
@@ -206,7 +226,9 @@ Devil Press
 Diamond Push Ups
 Dip Bar Knee Raise
 Double Kettlebell Clean and Press
+Downward Dog
 Dumbbell Alternating Forward Lunge
+Dumbbell Around the World
 Dumbbell Back Extension
 Dumbbell Bench Press
 Dumbbell Bulgarian Split Squat
@@ -250,12 +272,15 @@ Dumbbell Laying Reverse Fly
 Dumbbell Leg Curl
 Dumbbell Lying Single Arm Rear Lateral Raise
 Dumbbell Neutral High Incline Bench Press
+Dumbbell Overhead Lunge
 Dumbbell Overhead Squat
 Dumbbell Preacher Curl
 Dumbbell Pullover
 Dumbbell Push Press
 Dumbbell Rear Delt Fly
+Dumbbell Reverse Curl
 Dumbbell Reverse Lunge
+Dumbbell Romanian Deadlift
 Dumbbell Row Bilateral
 Dumbbell Row Unilateral
 Dumbbell Russian Twist
@@ -280,6 +305,7 @@ Dumbbell Situp
 Dumbbell Skullcrusher
 Dumbbell Spinal Jefferson Curl
 Dumbbell Squat
+Dumbbell Squeeze Press
 Dumbbell Standing Single Arm Curl
 Dumbbell Standing Single Arm Hammer Curl
 Dumbbell Step-Up (Low)
@@ -305,19 +331,25 @@ EZ Bar Upright Row
 Eccentric Calf Lowers
 Eccentric Nordic Assisted
 Elbow Side Plank
+Elbow to Knee Crunch
 Elliptical
 Fire Hydrants
 Floor Press
+Flutter Kicks
 Foot Assisted Pull-Up
 Forward Lunge
 Freestyle Swim
+Frog Jump
 Frog Pump
 Frog Rock Backs
+Front Lever Hold
+Front Lever Raise
 Front Plank on Elbows
 Front Raise and Pullover
 Front Squat
 Front-Foot-Elevated Split Squat
 Glute Bridge
+Glute Ham Raise
 Glute Kickback Machine
 Goblet Squat Prying Hold
 Good Mornings
@@ -328,12 +360,16 @@ Hammer Strength Single Arm High Row
 Hammer Strength Single Arm Iso Lateral Row
 Hamstring Curl
 Hand Plank
+Handstand Hold
+Handstand Push-Up
 Hang Clean
 Hang Power Clean
 Hang Snatch
 Hanging Knee Raises
 Hanging Leg Raise
+Hanging Windshield Wipers
 Heel Elevated Dumbbell Front Squat
+Heel Taps
 Heel and Toe Walks
 High Knees Running
 Hiking
@@ -342,6 +378,7 @@ Hip Circles
 Hip Hinge Drill
 Hip Hinge Speed Romanian Deadlift
 Hollow Body Hold
+Hollow Rock
 Incline Dumbbell Fly with Twist
 Incline Machine Chest Press
 Incline Push Up
@@ -350,13 +387,18 @@ Incline Treadmill Walk
 Indoor Cycling (Spin Bike)
 Inverted Row
 JM Press
+Jackknife Sit-Up
 Jump Rope
 Jump Squats
 Jumping Jack
+Jumping Lunge
 Kettlebell Alternating Curtsy Lunge
+Kettlebell American Swing
+Kettlebell Around the World
 Kettlebell Assisted Bulgarian Split Squat
 Kettlebell Bench Press
 Kettlebell Calf Raise
+Kettlebell Clean
 Kettlebell Curl
 Kettlebell Farmers Carry
 Kettlebell Floor Press
@@ -365,6 +407,7 @@ Kettlebell Goblet Curl
 Kettlebell Goblet Squat
 Kettlebell Gorilla Row
 Kettlebell Halo
+Kettlebell High Pull
 Kettlebell Hip Thrust
 Kettlebell Incline Bench Press
 Kettlebell Push Press
@@ -375,6 +418,9 @@ Kettlebell Row (Single)
 Kettlebell Seated Overhead Press
 Kettlebell Shrug
 Kettlebell Single Arm Row
+Kettlebell Single-Arm Deadlift
+Kettlebell Single-Arm Swing
+Kettlebell Snatch
 Kettlebell Spinal Jefferson Curl
 Kettlebell Suitcase Carry
 Kettlebell Sumo Deadlift
@@ -384,15 +430,21 @@ Kettlebell Turkish Get-Up
 Kettlebell Walking Lunges
 Kettlebell Windmill
 Kickstand Dumbbell Romanian Deadlift
+Kipping Pull-Up
 Knee Flexion Extension Range of Motion
 Knee to Wall Ankle Dorsiflexion Test
 Kneeling Cable Crunch
+L-Sit Hold
 L-Sit Hold Parallel Bars
 L-Sit Pull-Up
+Landmine 180
 Landmine Press
+Landmine Squat
 Landmine T Bar Rows
 Lat Pulldown
+Lateral Box Jump
 Lateral Raise to Front Raise
+Lateral Squat
 Leaning Cable Lateral Raise
 Leaning Single Arm Dumbbell Lateral Raise
 Leg Swings (Front to Back)
@@ -405,11 +457,13 @@ Loaded Wrist Flexor Eccentric
 Long Run
 Lunge Sprint
 Lying Cambered Barbell Row
+Lying Knee Raise
 Lying Leg Curl
 Lying Single Arm Lateral Raise
 Lying Straight Leg Raise
 Machine 45 Degree Back Extension
 Machine 45 Degree Single Leg Press
+Machine Assisted Dips
 Machine Assisted Pull Up
 Machine Back Extension
 Machine Cable V Bar Push Downs
@@ -446,12 +500,18 @@ Muscle Up
 Narrow Pulldown
 Neck Curl
 Neck Extension
+Negative Pull-Up
 Neutral-Grip Dumbbell Bench Press
 Neutral-Grip Lat Pulldown
 Neutral-Grip Pull-Up
 Nordic Hamstring Curl
+Oblique Crunch
+One-Arm Push-Up
 Open Book Rotation
+Outdoor Cycling
 Overhead Hold with Load
+Overhead Plate Raise
+Overhead Squat
 Pallof Press
 Parallel Bar Dips
 Parallel Bar Support Hold
@@ -461,6 +521,9 @@ Pendulum Squat / V-Squat
 Pike Push-Up
 Pilates Mermaid
 Pistol Squat
+Plank Shoulder Taps
+Plank to Push-Up
+Plate Curl
 Plate Forward Lunge
 Plate Front Raise
 Plate Pinch
@@ -469,12 +532,17 @@ Plyometric Push-Up Test
 Pogo Hops
 Power Clean - no overhead press
 Press Sit-Up
+Press Under
 Prone Press Up Spinal Extension
 Prone Y T Raises
 Prying Goblet Squat
 Pull Ups
+Pull-Up Middle Hold
+Pull-Up Top Hold
 Push Jerk
+Push Press
 Push Up
+Push-Up Middle Hold
 Push-Up Plus
 Quadruped Bent Knee Hip Extension
 Quadruped Thoracic Rotation
@@ -485,8 +553,12 @@ Reverse Grip Incline Push-Up
 Reverse Hack Squat
 Reverse Hyperextension
 Reverse Pec Deck
+Reverse Plank
 Reverse-Grip Barbell Bench Press
 Reverse-Grip Tricep Pushdown
+Ring Dips
+Ring Pull-Up
+Ring Push-Up
 Roman Chair 45 Degree Side Bend
 Romanian Deadlift Hamstring Sweeps
 Rowing Intervals
@@ -494,6 +566,7 @@ Rowing Sprint
 Running Cooldown
 Running Intervals
 Scapular Pull-Up
+Scissor Kicks
 Seal Row
 Seated Ankle Circles
 Seated Barbell Military Press
@@ -549,9 +622,12 @@ Smith Machine Bent-Over Row
 Smith Machine Bulgarian Split Squat
 Smith Machine Calf Raise
 Smith Machine Close Grip Bench Press
+Smith Machine Deadlift
 Smith Machine Decline Bench Press
 Smith Machine Front Squat
+Smith Machine Hip Thrust
 Smith Machine Incline Bench Press
+Smith Machine Romanian Deadlift
 Smith Machine Seated Overhead Press
 Smith Machine Single Arm Shoulder Press Seated Side On
 Smith Machine Squat
@@ -562,9 +638,11 @@ Snatch Pull
 Snatch-Grip Deadlift
 Snatch-Grip High Pull
 Spider Curl
+Spiderman Plank
 Spiderman Stretch
 Split Jerk
 Split Squat Isometric Hold
+Sprint
 Squat Thrusts
 Squat to Calf Raise
 Stability Ball Feet Elevated Push-Up
@@ -581,9 +659,12 @@ Standing Wall Shoulder Opening Stretch
 Steady State Ride
 Steady-State Rowing Machine
 Step-Up with Knee Drive
+Sternum Pull-Up
 Straight Bar Bench Mid Row
+Straight Bar Dips
 Straight-Arm Lat Pulldown
 Sumo Deadlift
+Sumo Squat
 Supermans
 Supine Overhead Shoulder Flexion Test
 Suspension Assisted Hip Hinge
@@ -636,6 +717,7 @@ Suspension Standing Triceps Extension
 Suspension T Fly
 Suspension W Fly
 Suspension Y Raise
+Svend Press
 Swim Kick Drill
 Swim Pull Drill
 Swim Sprint Intervals
@@ -645,6 +727,7 @@ Thomas Test Hip Extension
 Thoracic Extension over Foam Roller
 Tibialis Raise
 Timed Side Hop Test
+Toe Touch Crunch
 Toes-to-Bar
 Towel Doorframe Row
 Towel Hang
@@ -662,11 +745,14 @@ Upright Stationary Bike
 V-Up
 VersaClimber
 Vertical Jump
+Waiter Curl
+Walking
 Walking Knee Hugs
 Walking Lunge
 Walking Lunge with Twist
 Wall Ball
 Wall Sit
+Wall Walk
 Weighted Parallel Bar Straight Leg Raise
 Weighted Pull Ups
 Wide Incline Push-Up
@@ -676,6 +762,7 @@ Wide-Grip Barbell Curl
 Wide-Grip Lat Pulldown
 Wide-Grip Pull-Up
 Wide-Grip Seated Cable Row
+Windshield Wipers
 World’s Greatest Stretch
 Wrist Roller
 Yates Row
