@@ -142,6 +142,55 @@ def of(e):
     """The mistakes of an exercise, most common first."""
     s, i, set_ = e['spec'], e['id'], e['set']; m = s['modes']; arm = m.get('arm', m.get('armL', 'fk')); legs = m.get('leg', m.get('legL', 'plant')); has = lambda *w: any(x in i for x in w); base = s['base'] if isinstance(s['base'], dict) else {}
     lean = max([float(k.get('lean', base.get('lean', 0))) for k in s['keys']]); one = has('single-arm', 'single-leg', 'alternating', 'unilateral')
+    if set_ == 'r_missing':
+        if i == 'cable-hip-adduction': set_ = 'e_glutes'
+        if i in ('burpee-broad-jump', 'burpee-squat-jump', 'barbell-clean'): set_ = 'n_power'
+        if i == 'double-unders': return [slouch(18), M('wide', 'Hands spread too far apart', 'arms', 'front', add(1, 1, u=(.36, 0, 0))), TEMPO]
+        if i == 'weighted-crunch': return [neck(34, .2, 'Chin is pulled to the chest'), half('Only half of the way', 'torso'), TEMPO]
+        if i == 'machine-biceps-curl': return [half('Only half of the way', 'elbows'), shrug(.04, .5), TEMPO]
+        if i == 'cable-overhead-curl': return [drift((0, -.55, 0), 'Elbows drop'), half('Only half of the way', 'elbows'), TEMPO]
+        if i in ('cable-single-arm-curl', 'dumbbell-spider-curl'): return curls(e, has)
+        if i in ('band-hammer-curl', 'seated-barbell-wrist-extension'): return curls(e, has)
+        if i == 'jumping-pull-up': return [half('Chin stays below the bar', 'elbows', .55), neck(-28, 0, 'Chin reaches for the bar'), knees()]
+        if i in ('machine-assisted-chin-up', 'weighted-chin-up'): set_ = 'l_pulls'
+        if i == 'parallel-bar-leg-raise': return core(e, has, arm)
+        if i == 'cable-y-raise': return [swing(), bent(40), shrug()]
+        if i == 'band-front-raise': set_ = 'i_raise'
+        if i in ('close-grip-push-up', 'sphinx-push-up'): return [flare(), sag(), half('Only half of the way down', 'elbows', .45, 'side')]
+        if i == 'inchworm-push-up': return [M('back', 'Back rounds', 'back', 'side', each(rounded)), neck(), TEMPO]
+        if i == 'spiderman-push-up': return [flare(), half('Only half of the way down', 'elbows', .45, 'side'), neck()]
+        if i in ('weighted-push-up', 'weighted-dips'): set_ = 'g_push'
+        if i == 'froggers':
+            plank = each(lambda k, x: rounded(k, x) if not k['bend'] else None)
+            return [knees(.28), neck(), M('back', 'Back stays rounded in the plank', 'back', 'side', plank)]
+        if i == 'dumbbell-standing-calf-raise': set_ = 'e_glutes'
+        if i == 'dumbbell-hip-thrust': set_ = 'd_hinge'
+        if i == 'reverse-grip-lat-pulldown': set_ = 'l_pulls'
+        if i == 'stand-ups': return [knees(.3), neck(26, 1, 'Chin tucks too far'), TEMPO]
+        if i == 'cable-single-arm-reverse-fly': set_ = 'i_raise'
+        if i == 'crab-walk': return [M('sag', 'Hips drop', 'hips', 'side', add(1, 1, hip=(0, -.09, 0))), neck(25, 1)]
+        if i == 'iso-lateral-chest-press': set_ = 'h_press'
+        if i == 'iso-lateral-low-row': return [half('Elbows stop too early', 'elbows'), shrug(), neck()]
+        if i == 'dumbbell-renegade-row': return [sag(), half('Elbows stop too early', 'elbows'), neck()]
+        if i in ('machine-squat', 'landmine-squat-press', 'kettlebell-sumo-squat'): return [knees(.34), half('Squat is too shallow', 'hips', .55, 'side'), TEMPO]
+        if i == 'wall-push-up': return [flare(), half('Chest stops too far from the wall', 'elbows', .5, 'side'), TEMPO]
+        if i == 't-push-up':
+            shallow = M('half', 'Push-up is too shallow', 'elbows', 'side', each(lambda k, x: k.update(lean=83) if k['lean'] > 90 else None))
+            return [shallow, neck(-26, 1, 'Head tips back'), TEMPO]
+        if i == 'glute-bridge-march': return [M('sag', 'Hips drop during the march', 'hips', 'side', add(1, 0, lean=13)), half('Knee stops too low', 'hips'), TEMPO]
+        if i == 'side-lying-hip-adduction': return [half('Lower leg lifts only a little', 'hips', .35), M('soft', 'Lower knee bends', 'knees', 'home', add(1, 0, 'L', kb=35, hf=17)), TEMPO]
+        if i == 'hanging-oblique-knee-raise': return core(e, has, arm)
+        if i == 'star-jump': return [stiff(), half('Arms stop too early', 'shoulders', .55, only=('u',)), tip(20, 'Chest falls forward', 1.)]
+        if i == 'dumbbell-clean': set_ = 'n_power'
+        if i == 'dumbbell-overhead-carry': return [M('side', 'Body tips to one side', 'torso', 'front', add(1, 1, side=13)), M('bent', 'Overhead elbow bends', 'elbows', 'home', add(1, 1, 'L', eb=38))]
+        if i == 'dumbbell-side-lying-external-rotation': return [drift((.6, 0, 0), 'Elbow lifts off the ribs'), half('Forearm stops too early', 'shoulders'), TEMPO]
+        if i == 'weighted-plank': return core(e, has, arm)
+        if i == 'kettlebell-front-squat': set_ = 'a_squat'
+        if i == 'band-triceps-extension': return [drift((.5, 0, 0), 'Elbows spread apart', 1.), half('Arms do not straighten', 'elbows'), TEMPO]
+        if i == 'stability-ball-crunch': return [neck(32, .2, 'Chin tucks to the chest'), half('Shoulders barely lift', 'torso'), TEMPO]
+        if i == 'stability-ball-knee-tuck': return [half('Knees stop too early', 'hips'), neck(), TEMPO]
+        if i == 'tire-flip': return [knees(.28), neck(-23, 1, 'Head tips too far back')]
+        if i == 'arm-ergometer': return [tip(18, 'Torso leans into the crank', 1.), shrug(.04, 1.), neck(26, 1.)]
     if set_ == 'a_squat':
         shallow = half('Squat is too shallow', 'hips', .52, 'side')
         if i == 'wall-sit': return [M('high', 'Sitting too high', 'hips', 'side', each(lambda k, x: k.update(hip=num(k['hip']) + V(0, .17, 0)))), tip(16, 'Back leaves the wall', 1.), knees(.27)]
