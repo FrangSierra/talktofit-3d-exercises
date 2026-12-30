@@ -1,11 +1,14 @@
 """python3 motions/chest.py   Smooth the two mannequin chests and continue the fibres (numpy, Pillow).
 --check measures the current files without writing. --smaller makes a separate female
 set in out/female-smaller-chest/data/rigs from the neutral bodies. It shares their picture.
-No clip is touched. Refresh rigHash in the matching clip headers before shipping new rigs.
+No clip is touched. Regenerate stale muscle faces and counts before shipping,
+and refresh rigHash for every clip that uses a changed rig.
 """
-import argparse
+import argparse, json, struct
+from functools import lru_cache
 import numpy as np
 from PIL import Image
+import muscles
 from rig import ROOT, Rig
 from skin import ease, pixels
 
@@ -38,9 +41,9 @@ def normals(p, t):
     for i in t.T: np.add.at(n, i, face)
     return unit(n)
 
-def unfold(q, t, core):
-    """Mean value coordinates in the tangent plane only. Straight projection would
-    turn the overhanging triangles inside out. Pin the surrounding points."""
+def interpolate(q, values, t, core):
+    """Mean value coordinates. Pin the ring and use positive weights on the
+    irregular triangles, so an interpolated joint weight stays in range."""
     ids, faces = np.unique(t[core[t].any(1)], return_inverse=True)
     W = np.zeros((len(ids), len(ids)))
     for k in range(3):
@@ -50,16 +53,22 @@ def unfold(q, t, core):
         for other, edge in ((j, u), (l, v)):
             np.add.at(W, (i, other), np.tan(angle / 2) / np.linalg.norm(edge, axis=1))
     m = core[ids]; L = (np.diag(W.sum(1)) - W)[m]
-    q[ids[m], :2] = np.linalg.solve(L[:, m], -L[:, ~m] @ q[ids[~m], :2])
+    return np.linalg.solve(L[:, m], -L[:, ~m] @ values[ids[~m]])
+
+def terms(x, y):
+    return np.stack([x*0+1, x, y, x*x, x*y, y*y], 1)
+
+def quadratic(q):
+    x, y, z = q.T; d = np.hypot(x, y)
+    ring = (d >= 15) & (d < 32) & (abs(z) < 30)
+    return np.linalg.lstsq(terms(x[ring], y[ring]), z[ring], rcond=None)[0]
 
 def surface(r, side, q, fix=True):
     """Peak height and largest normal error in the central 10 mm relative to
     a quadratic fitted to the untouched annulus. Return the blended repair too."""
     x, y, z = q.T; d = np.hypot(x, y)
-    ring = (d >= 15) & (d < 32) & (abs(z) < 30)
     area = (d < 15) & (abs(z) < 20); core = area & (d < 10)
-    def terms(x, y): return np.stack([x*0+1, x, y, x*x, x*y, y*y], 1)
-    b = np.linalg.lstsq(terms(x[ring], y[ring]), z[ring], rcond=None)[0]
+    b = quadratic(q)
     _, u, v, k, l, j = b
     a, h = x[core], y[core]
     expected = unit(np.stack([-u - 2*k*a - l*h, -v - 2*j*h - l*a, np.ones_like(a)], 1))
@@ -69,7 +78,7 @@ def surface(r, side, q, fix=True):
     height = (z[core] - terms(a, h) @ b).max()
     p = q.copy()
     if fix and (height > HEIGHT or angle > ANGLE):
-        if r.sex == 'male': unfold(p, t, core)
+        if r.sex == 'male': p[core, :2] = interpolate(p, p[:, :2], t, core)
         # At the change in triangle density even an exact quadratic can show
         # a ring in grazing light. Space its samples by their rendered normals.
         blend = ease((15 - d[area]) / 3)
@@ -184,6 +193,135 @@ def write(r, delta, folder):
     path = folder / (r.name + '.bin')
     if not path.exists() or path.read_bytes() != raw: path.write_bytes(raw)
 
+def support(q):
+    # The uppermost row of abrupt arm weights lies 38 mm above the centre.
+    x, y, z = q.T
+    return (np.hypot(x, y-4) < 36) & (abs(z) < 24)
+
+def hinges(t, inside):
+    """Pairs of triangles sharing an edge with both ends in the patch."""
+    edges = np.sort(np.concatenate([t[:, [0,1]], t[:, [1,2]], t[:, [2,0]]]), 1)
+    edges, index, count = np.unique(edges, axis=0, return_inverse=True, return_counts=True)
+    mask = inside[edges].all(1)
+    if np.any(count[mask] != 2): raise ValueError('open or non-manifold chest')
+    pairs = np.argsort(index.ravel())[np.repeat(mask, count)].reshape(-1, 2) % len(t)
+    return edges[mask], pairs
+
+def turns(p, t, pairs):
+    """Dihedral angle in degrees, zero where the faces lie in one plane."""
+    a, b, c = p[t].transpose(1, 0, 2)
+    normals = unit(np.cross(b-a, c-a))
+    u, v = normals[pairs].transpose(1, 0, 2)
+    return np.degrees(np.arccos(np.clip((u*v).sum(1), -1, 1)))
+
+def smooth_male(r, p, area):
+    # A thin sliver just outside the original core had a 70 degree crease.
+    # Space the crowded samples in the plane, then extend the curved fit.
+    d = np.hypot(*p[:, :2].T)
+    t = r.tri[area[r.tri].any(1)]
+    edges, pairs = hinges(t, area)
+    if turns(p, t, pairs)[(d[edges] < 22).all(1)].max() <= 20: return
+    b = quadratic(p)
+    i, j = np.concatenate([edges, edges[:, ::-1]]).T
+    middle = area & (d < 16)
+    mean = np.stack([np.bincount(i, x[j], len(p)) for x in p[:, :2].T], 1)
+    p[middle, :2] += .35 * (mean[middle] / np.bincount(i, minlength=len(p))[middle, None] - p[middle, :2])
+    target = terms(*p[area, :2].T) @ b
+    p[area, 2] += (target - p[area, 2]) * ease((20-d[area])/4)
+
+@lru_cache(None)
+def shoulder_poses(label):
+    """Read only the good paths. Transfer the arm relative to the chest by
+    joint name, including to rigs with extra wrist joints. Ignore saved paint."""
+    from gym import quat
+    poses = {}
+    for exercise, keys in [('parallel-bar-dips', ['down', 'bent']),
+                           ('machine-assisted-dips', ['assisted', 'assisted-bent']),
+                           ('barbell-overhead-press', [None, 'raised']),
+                           ('dumbbell-front-raise', [None, 'forward'])]:
+        raw = (DATA / 'clips' / (exercise + '-male.bin')).read_bytes()
+        start = struct.unpack_from('<I', raw, 4)[0]
+        h = json.loads(raw[8:start])
+        joints = json.loads((DATA / 'rigs' / (h['rig'] + '.json')).read_text())['joints']
+        o, n = h['layout']['good']
+        path = np.frombuffer(raw, '<f4', n//4, start+o).reshape(-1, len(joints), 3, 4)
+        for key, M in zip(keys, (path[0], path[len(path)//2])):
+            if not key: continue
+            chest, arm = M[[joints.index('chest'), joints.index('upper'+label)]].astype(float)
+            R = chest[:, :3].T
+            q = quat(R @ arm[:, :3])
+            poses[key] = (q if q[3] >= 0 else -q, R @ (arm[:, 3]-chest[:, 3]))
+    return poses
+
+def posed(p, w, rotation, shift):
+    """Player dual-quaternion blend of identity and the upper arm in chest space."""
+    v, a = rotation[:3], rotation[3]
+    w = w[:, None]; u = w*v; b = 1-w + w*a
+    turn = 2*np.cross(u, b*p + np.cross(u, p))
+    move = w*((1-w)*(a*shift + np.cross(shift, v)) + w*shift)
+    return p + (turn + move) / (b*b + (u*u).sum(1, keepdims=True))
+
+def chest_faces(r):
+    # Test the least favourable order as well: no other muscle may take
+    # one of these faces before Chest. build.py uses the same first claim.
+    names = [name for name in muscles.areas(r) if name != 'Chest']
+    faces = muscles.groups(r, names + ['Chest'])[-1]
+    result = np.zeros(len(r.tri), bool)
+    result[faces] = True
+    return result
+
+def male_check(r, label, q, area, chest):
+    """Peak dihedral angle in the central 22 mm and through the weight blend.
+    Test coverage on the entire fan, including its boundary triangles."""
+    incident = area[r.tri].any(1)
+    missing = (incident & ~chest).sum()
+    ids, t = np.unique(r.tri[incident], return_inverse=True)
+    t = t.reshape(-1, 3); m = area[ids]
+    p = r.rest[ids]; w = r.weight[ids, r.joints.index('upper'+label)]
+    total = w + r.weight[ids, r.joints.index('chest')]
+    expected = interpolate(q[ids, :2], w, t, m)
+    err = np.max(abs(w[m]-expected))
+    edges, pairs = hinges(t, m)
+    centre = (np.hypot(*q[ids, :2].T)[edges] < 22).all(1)
+    angles = {'rest': turns(p, t, pairs)}
+    for key, transform in shoulder_poses(label).items():
+        angles[key] = turns(posed(p, w, *transform), t, pairs)
+    peak = np.max(list(angles.values()))
+    core = {k:a[centre].max() for k, a in angles.items()}
+    # Allow 0.1 percentage point of weight error. The large triangles
+    # at the outer edge turn farther than the fine ones in the centre.
+    bad = (missing or not np.allclose(total, 1) or err > .001 or
+           not np.isfinite(peak) or peak > 45 or max(core.values()) > 20)
+    detail = ' '.join(f'{k} {v:.2f}' for k, v in core.items())
+    print(f'{r.name} {label}  missing {missing}  weight error {100*err:.4f} pp  degrees {detail}  blend {peak:.2f}', 'FAIL' if bad else '')
+    return bool(bad)
+
+def write_male(r, delta, arms, weights):
+    """Add the missing upper-arm rows. Copy every other vertex's packed rows
+    verbatim, adjusting the two variable-length sections in the rig layout."""
+    area = arms >= 0
+    if not area.any(): return
+    chest = r.joints.index('chest')
+    if np.any(area[r.owner] & (r.bones != chest) & (r.bones != arms[r.owner])):
+        raise ValueError(f'{r.name}: unexpected joint in chest patch')
+    spans = r.spans.astype('u1'); spans[area] = 2
+    changed = np.repeat(area, spans)
+    bones = np.empty(len(changed), 'u1'); bind = np.empty((len(changed), 4), '<f4')
+    keep = ~area[r.owner]
+    bones[~changed] = r.bones[keep]; bind[~changed] = r.bind[keep]
+    bones[changed] = np.column_stack([np.full(area.sum(), chest), arms[area]]).ravel()
+    w = weights[area]
+    bind[changed, 3] = np.column_stack([1-w, w]).ravel()
+    bind[changed, :3] = np.repeat((r.rest+delta)[area], 2, axis=0) * bind[changed, 3:]
+    layout = r.header['layout']
+    raw = r.raw[:layout['spans'][0]]
+    for key, a in [('spans', spans), ('bones', bones), ('bind', bind)]:
+        layout[key] = [len(raw), a.nbytes]
+        raw += a.tobytes() + bytes(-a.nbytes % 4)
+    path = DATA / 'rigs' / (r.name + '.bin')
+    path.write_bytes(raw)
+    path.with_suffix('.json').write_text(json.dumps(r.header, separators=(',', ':')))
+
 def run(sex, check, small):
     picture = DATA / 'skins' / (sex + '.jpg')
     T = np.array(Image.open(picture).convert('L'))
@@ -198,9 +336,28 @@ def run(sex, check, small):
             if not dest.exists() or dest.read_bytes() != header.read_bytes(): dest.write_bytes(header.read_bytes())
             continue
         delta = np.zeros_like(r.rest)
+        if sex == 'male':
+            if check:
+                # Match build.py's source for the open hand with the bent wrist.
+                chest = chest_faces(r)
+                if '-palm-bend-' in r.name: chest &= chest_faces(Rig('body-palm-flat-male'))
+            else:
+                arms = np.full(len(r.rest), -1)
+                weights = np.zeros(len(r.rest))
         for side, label in ((-1, 'L'), (1, 'R')):
             q, axes = frame(r, side, small)
             h, a, p = surface(r, side, q, not check)
+            if sex == 'male':
+                area = support(p)
+                if check:
+                    failed |= male_check(r, label, q, area, chest)
+                else:
+                    smooth_male(r, p, area)
+                    arm = r.joints.index('upper'+label)
+                    w = interpolate(p[:, :2], r.weight[:, arm], r.tri, area)
+                    if np.any(p != q) or np.max(abs(w-r.weight[area, arm])) > .001:
+                        arms[area] = arm
+                        weights[area] = w
             delta += (p-q) @ axes.T / 1000
             # One picture is shared by the six rigs. Measure each, paint just once.
             if check or r.name == 'body-palm-' + sex:
@@ -214,15 +371,16 @@ def run(sex, check, small):
                     i, j = uv[:2]; f, tone = retouch(sex, side, T, uv)
                     T[j, i] = np.rint((1-f)*T[j, i] + f*tone)
                     changed = True
-        if not check: write(r, delta, path.parent)
+        if not check:
+            if sex == 'male': write_male(r, delta, arms, weights)
+            else: write(r, delta, path.parent)
     if changed: Image.fromarray(T).convert('RGB').save(picture, quality=100, optimize=True)
     return failed
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true', help='measure only, fail on a bump, sharp normal or spot')
+    parser.add_argument('--check', action='store_true', help='check shape, weights, posed creases, skin and chest coverage without writing')
     parser.add_argument('--smaller', action='store_true', help='make or check the smaller female option under out/')
     args = parser.parse_args()
     bodies = ['female'] if args.smaller else ['female', 'male']
     if any([run(sex, args.check, args.smaller) for sex in bodies]): raise SystemExit(1)
-

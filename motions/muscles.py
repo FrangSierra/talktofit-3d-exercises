@@ -33,6 +33,13 @@ def areas(rig):
     A['Lower Back'] = trunk & (nz < -.1) & (v >= .565) & (v < .665) & (u < .05)
     A['Lats'] = trunk & (nz < .25) & (v >= .60) & (v < .76) & (u >= .035) & (z < .02) & ~((v > .70) & (u < .055))
     A['Upper Back'] = trunk & (nz < 0) & (v >= .665) & (v < .79) & (u < .085)
+    if not f:
+        # Inside each male pectoral the little fan belongs to Chest even when
+        # a skinny triangle faces backwards. Membership must not depend on
+        # muscle order (the build gives overlapping faces to the first group).
+        pec = ((u - .0745)**2 + (v - .723)**2 + (z - .075)**2) < (.025 / rig.h)**2
+        A['Chest'] |= pec
+        A['Upper Back'] &= ~pec
     A['Traps'] = trunk & (v >= .79) & (z < .0) & (n[:, 1] + -nz > .2)
     inner = nx < -.45
     A['Quads'] = thigh & (v > .305) & (v < .515) & (nz > -.15) & ~(inner & (v > .36)) & (z > -.028)
