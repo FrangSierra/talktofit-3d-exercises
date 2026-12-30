@@ -1,5 +1,6 @@
 """Back extensions, hips and calves."""
 from lib import *
+from body import around
 from sets.a_squat import smith, UP_, SIDES_
 from sets.c_legs import chair, SEAT
 from sets.d_hinge import stride
@@ -50,15 +51,45 @@ ex('Bodyweight Hip Abduction', 'ab g.8', [dict(haR=2), dict(haR=40)], 3.0, None,
 # --- on one leg
 STANDR = {'fwR': .022, 'foR': 5, 'knR': (.05, 0, 1), 'drop': .008, 'kbL': 6}; FK1 = dict(legL='fk', lf='w', root='balx')
 ex('Band Hip Abduction', 'ab g.7', [dict(haL=8, side=0), dict(haL=36, side=-6, pside=-4)], 2.8, None, {**STANDR, **HIPS, 'hfL': 4, 'apL': -6}, gear=lambda g: loop(g, 'shin', .84, .065, .035), camera=(.35, .2, 1), **FK1)
+def tower_hand(f, k, s, sh, p, axes):
+    # h marks the face of the upright. Rest the open palm against it, fingers up.
+    flat = around(k, -s * X, f.b)(Z)
+    depth = f.b.lay(k, flat, 0, 0)[1] - .0015
+    x, y, z = p['h' + k] * f.S
+    hand = pitch(10) @ yaw(s * 90) @ pitch(-90) @ flat
+    return V(s * (x - depth), y, z), lambda a: hand, unit(V(s * .22, -1, -.28))
+
+def hip_tower(g, k):
+    # The neutral pulley projects 158 mm from the post. Let the head swivel
+    # towards the cuff without re-centring the whole column on the leg swing.
+    x, _, z = g.W[0]['p']['h' + k] * g.S
+    g.keep(('yaw', len(g.pieces)), lambda: 0.)
+    return g.side_tower((1 if k == 'R' else -1) * (x - .158), .225, z)
+
 def side_cable(hold):
-    def g_(g): p = g.side_tower(.95, .16); c = g.cuff('L'); g.cable(p, c); hold and (g.tube(g.grip('R', 0) - Y * .10, g.grip('R', 0) + Y * .10, .016), [g.beam(g.grip('R', 0) + Y * y, V(1.05, g.grip('R', 0)[1] + y, g.grip('R', 0)[2] * 0), .03) for y in (-.1, .1)])
+    def g_(g):
+        p = hip_tower(g, 'R') if hold else g.side_tower(.95, .16)
+        g.cable(p, g.cuff('L'))
     return g_
 ex('Cable Hip Abduction', 'ab g.7', [dict(haL=-2, side=0), dict(haL=32, side=-6, pside=-4)], 3.0, None, {**STANDR, **HIPS, 'hfL': 17, 'apL': -6}, gear=side_cable(False), camera=(.45, .2, 1), **FK1)
-ex('Standing Cable Hip Abduction', 'ab g.7', [dict(haL=-2, side=0), dict(haL=34, side=-6, pside=-4)], 3.0, None, {**STANDR, **HIPS, 'hfL': 17, 'apL': -6, 'h': (.52, 1.12, .12), 'th': (0, 1, 0), 'elR': (.4, -1, -.4)}, armR='ik', hand='w', rig='grip', gear=side_cable(True), camera=(.45, .2, 1), **FK1)
+ex('Standing Cable Hip Abduction', 'ab g.7', [dict(haL=-2, side=0), dict(haL=34, side=-6, pside=-4)], 3.0, None,
+   {**STANDR, **HIPS, 'hfL': 17, 'apL': -6}, own=lambda S: dict(hR=(.687 if S > .97 else .626, 1.52, .215)),
+   armR='own', own_arm=tower_hand, rig='palm-bend', gear=side_cable(True), camera=(.45, .2, 1), **FK1)
+def kick_hand(f, k, s, sh, p, axes):
+    # Brace opposite faces of the 44 mm square upright, thumbs up.
+    hand = rot(Z, -s * 3) @ pitch(-8) @ around(k, Y, f.b)(Z)
+    depth = f.b.lay(k, rot(Z, s * 90) @ hand, 0, 0)[1]
+    return V(s * (.022 + depth), 1.28 * f.S, .55 * f.S), lambda a: hand, unit(V(-s * .24, -1, -.18))
+
 def kick_tower(g):
     g.box([.022 * g.b.h, .03 * g.S, .03], [.16, .06 * g.S, .34], DARK)
-    p = g.tower(.95, .16, back=1); g.cable(p, g.cuff('L')); y, z = g.mid(0)[1:]; g.tube([-.27, y, z], [.27, y, z], .015); [g.beam([s * .26, y, z], [s * .26, y, 1.11], .035) for s in (-1, 1)]
-ex('Cable Kickback', 'g h.6', [dict(hfL=22, kbL=26, lean=22), dict(hfL=-40, kbL=18, lean=30, bend=-6)], 3.0, None, {**STANDR, 'fyR': .06, 'drop': .014 - .06 / 1.82, 'h': (.17, 1.14, .53), 'th': (-1, 0, 0), 'el': (.7, -1, 0)}, arm='ik', hand='w', rig='grip', gear=kick_tower, camera=(1, .2, .35), **FK1)
+    # The post sits 30 mm past the palm centres and 180 mm behind the pulley.
+    g.keep(('yaw', len(g.pieces)), lambda: 0.)
+    p = g.tower(g.mid(0)[2] + .03 - .18, .16, back=1)
+    g.cable(p, g.cuff('L'))
+ex('Cable Kickback', 'g h.6', [dict(hfL=22, kbL=26, lean=22), dict(hfL=-40, kbL=18, lean=30, bend=-6)], 3.0, None,
+   {**STANDR, 'fyR': .06, 'drop': .014 - .06 / 1.82}, arm='own', own_arm=kick_hand,
+   rig='palm-bend', gear=kick_tower, camera=(1, .2, .35), **FK1)
 def bench_kick(g):
     c = g.pad(('shinR',), UP_, (.34, 1.25, .08), centre=V(0, 0, .22)); g.feet(c, c[2] - .42, c[2] + .42); p = g.tower(1.45, .16, back=1); g.cable(p, g.cuff('L'))
 ex('Cable Bench Straight Leg Kickback', 'g h.6', [dict(hfL=58, kbL=10), dict(hfL=-10, kbL=6)], 3.0, None, {**QUAD, 'pin': (0, .496, 0), 'h': (.12, .44, .56), 'ha': 0, 'apL': 20}, gear=bench_kick, **FOURS)

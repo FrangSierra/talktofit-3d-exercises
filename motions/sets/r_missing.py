@@ -1,7 +1,7 @@
 """Additional movements for the exercise library."""
 from lib import *
 from gear import DARK, RUBBER, STEEL
-from sets.e_glutes import STANDR, FK1
+from sets.e_glutes import STANDR, FK1, tower_hand, hip_tower
 from sets.h_press import seat_back
 from sets.i_raise import SW, R1, one_arm, PRONEI, PIK
 from sets.j_arms import curl, c, two_
@@ -11,17 +11,15 @@ from sets.n_power import (seq, jump, BU, BK, STAND, sq, AIR, PL, LOWP, LAND, UPJ
 
 # --- hips
 def adductor(g):
-    p = g.side_tower(-.97, .23, .23)
+    p = hip_tower(g, 'L')
     ankle = g.cuff('L')
     g.cable(p, lambda i: ankle(i) - X * .062)
-    h = g.grip('L', 0)
-    g.tube(h - Y * .11, h + Y * .11, .016, RUBBER)
-    for y in (-.11, .11): g.beam(h + Y * y, V(-1.15, h[1] + y, .23), .03)
 
 # The ankle nearest the stack travels in front of the planted leg.
-ex('Cable Hip Adduction', 'ad ab.4 co.3', [dict(haL=20, hfL=14, apL=9), dict(haL=-5, hfL=24, apL=19)], 3.2, REP,
-   {**STANDR, **one_arm, 'drop': 0, 'side': 3, 'knR': (.25, 0, 1), 'hL': (.56, 1.26, .20), 'thL': (0, 1, 0), 'elL': (.3, -1, -.4)},
-   armL='ik', hand='w', rig='grip-rest', gear=adductor, camera=(.4, .18, 1), **FK1)
+ex('Cable Hip Adduction', 'ad ab.4 co.3', [dict(haL=18, hfL=14, apL=9), dict(haL=-5, hfL=24, apL=19)], 3.2, REP,
+   {**STANDR, **one_arm, 'drop': 0, 'side': 3, 'knR': (.25, 0, 1)},
+   own=lambda S: dict(hL=(.62 if S > .97 else .565, 1.54, .166)),
+   armL='own', own_arm=tower_hand, rig='palm-bend', gear=adductor, camera=(.4, .18, 1), **FK1)
 
 # --- burpees. Times in seconds, up to the two different takeoffs.
 BURPEE = 'q g.9 ch.8 fd.7 co.7 tr.6 ca.6'
@@ -436,11 +434,11 @@ ex('Weighted Dips', 'ch tr.9 fd.6',
    3.6, LOWER, {**DIP, 'ha': 6, 'kb': 78}, own=lambda S: dict(h=(.275, 1.162 if S > .97 else 1.196, 0)),
    touch=True, **{**DK, 'gear': dip_belt, 'camera': (1, .17, .72)})
 
-# Keep the palms down. The feet pass outside the arms and land either side of the hands.
-FROG_OFF = dict(hip=(0, .487, -.20), lean=84, fw=.085, fo=6, fp=70, fz=-.997, fy=.042, kn=(.42, -.6, 1), nod=-9)
-FROG_AIR = dict(hip=(0, .56, -.14), lean=96, fw=.205, fo=21, fp=53, fz=-.47, fy=.09, kn=(1.6, -.65, 1), nod=-9)
-FROG_LOW = dict(hip=(0, .35, -.07), lean=75, fw=.192, fo=24, fp=0, fz=.22, kn=(1.32, .4, 1.15), nod=-14)
-FROG_IN = {**FROG_LOW, 'hip': (0, .406, -.07), 'lean': 82, 'fy': .025, 'fz': .15, 'fp': 28, 'kn': (1.6, .15, 1)}
+# Push through planted palms and round the back as the hips rise. Land outside the arms.
+FROG_OFF = dict(hip=(0, .507, -.20), lean=74, bend=18, fw=.085, fo=6, fp=70, fz=-.997, fy=.042, kn=(.42, -.6, 1), nod=-9)
+FROG_AIR = dict(hip=(0, .66, -.14), lean=77, bend=41, fw=.205, fo=21, fp=53, fz=-.47, fy=.09, kn=(1.6, -.65, 1), nod=-9)
+FROG_LOW = dict(hip=(0, .475, -.11), lean=55, bend=40, fw=.21, fo=24, fp=0, fz=.195, kn=(1.47, .31, 1.16), nod=-14)
+FROG_IN = {**FROG_LOW, 'hip': (0, .555, -.11), 'lean': 65, 'fy': .025, 'fz': .15, 'fp': 28, 'kn': (1.6, .15, 1)}
 seq('Froggers', 'q co.8 g.7 fd.6 ca.5',
     [(0, HIGH_PLANK), (.12, HIGH_PLANK), (.20, FROG_OFF), (.31, FROG_AIR), (.41, FROG_IN), (.5, FROG_LOW),
      (.59, FROG_IN), (.69, FROG_AIR), (.80, FROG_OFF), (.88, HIGH_PLANK)], 2.2,
@@ -449,7 +447,7 @@ seq('Froggers', 'q co.8 g.7 fd.6 ca.5',
 
 # --- dumbbell work
 from sets.e_glutes import EDGE
-from sets.d_hinge import th, TH, ID, LAPS, bench_across
+from sets.d_hinge import th, TH, LAPS, bench_across
 
 ex('Dumbbell Standing Calf Raise', 'ca', [dict(fp=0, hip=(0, 0, .035)), dict(fp=35, hip=(0, 0, .076))],
    2.8, (.05, .40, .52, .93), {**EDGE, 'drop': -1., 'el': (0, 0, -1), 'eb': 4, 'tw': 90},
@@ -464,31 +462,31 @@ def shoulder_blades(f, w, M, pose):
 
 def hip_dumbbell(g):
     bench_across(g)
-    # Only the two round ends rest on the thighs. The fists share the handle in between.
+    # The round ends rest on the thighs, with the palms against their outer faces.
+    end = .206 if g.S > .97 else .199
     lap = skin_part(g.b, LAPS, 1)
     def centre(i):
         mid = g.mid(i)
         q = lap.pose(g.M[i]) - mid
         x = abs(q[:, 0])
-        ends = q[(x > .126) & (x < .202) & (abs(q[:, 2]) < .075)]
+        ends = q[(x > .126) & (x < end) & (abs(q[:, 2]) < .075)]
         if not len(ends): return mid
         height = ends[:, 1] + np.sqrt(.075 ** 2 - ends[:, 2] ** 2)
-        # Keep the handle inside both fists even in the arched-back mistake.
-        return mid + Y * np.clip(height.max(), -.006, .006)
+        return mid + Y * height.max()
     centres = g.over(centre)
     def along(x): return lambda i: centres[i] + X * x
     g.rod(along(-.127), along(.127), .014)
-    for s in (-1, 1): g.rod(along(s * .126), along(s * .202), .075, RUBBER)
+    for s in (-1, 1): g.rod(along(s * .126), along(s * end), .075, RUBBER)
 
 def hip_grip(S):
-    return dict(h=(.061, .262 if S > .97 else .246, -.02))
+    return dict(h=(.265, .23 if S > .97 else .221, -.02))
 
 # Follow the changing slope of the thighs through the middle of the lift.
-MID_THRUST = th(-16, h=(.061, .205, -.004))
+MID_THRUST = th(-16, h=(.265, .18, -.004))
 ex('Dumbbell Hip Thrust', 'g h.8 co.4 q.3',
-   [th(-32), MID_THRUST, th(0, h=(.061, .182, .01)), MID_THRUST], 3.4, [0, .23, .46, .73],
-   {**TH, 'kn': (.045, 1, 0), 'fz': -.03, 'th': (-1, 0, 0), 'el': (.04, 1, 0)},
-   own=hip_grip, gear=hip_dumbbell, flow=True, **{**ONBACK, 'at': shoulder_blades}, **ID)
+   [th(-32), MID_THRUST, th(0, h=(.265, .157, .01)), MID_THRUST], 3.4, [0, .23, .46, .73],
+   {**TH, 'kn': (.045, 1, 0), 'fz': -.03, 'th': (0, 1, -1), 'el': (.29, -1, 0)},
+   arm='ik', hand='hip', rig='palm-bend', own=hip_grip, gear=hip_dumbbell, flow=True, **{**ONBACK, 'at': shoulder_blades})
 
 # --- vertical pulls
 from gym import Piece
@@ -690,14 +688,17 @@ ex('Landmine Squat Press', 'q g.9 fd.9 tr.7 ad.5 ch.5 co.5',
    {**SQUAT_FEET, 'fw': .115}, root='high', arm='own', own_arm=landmine_arm, rig='grip',
    gear=squat_press, camera=(1, .10, 1.30))
 
-# The sumo deadlift's bell translates upright. Its horns are 163 mm apart
-# on both rigs. Let the thumbs follow the curve into the top of the handle.
+# Use the sumo deadlift's grip at full reach. Set the shoulders so the fists
+# meet on the handle and let the hips travel back under a vertical hand path.
+from sets.d_hinge import KB
+
 ex('Kettlebell Sumo Squat', 'ad g.95 q.85 h.4',
-   [dict(drop=.0225, lean=6, sh=(0, 0, .054), bar=(-.38, .29)),
-    dict(drop=.216, lean=24, bar=(-.38, .255))], 4.0, LOWER,
-   dict(WIDE, fw=.19, kn=(.8, .05, 1), gw=.0815, th=(-.10, 1, 0), el=(.7, 0, -1)),
-   arm='bar', barf='sh', real=('gw',), rig='grip', load=.3,
-   prop='goblet-kettlebell', camera=(.62, .21, 1))
+   [dict(drop=.022, lean=7, h=(-.135, -.62, .10)),
+    dict(drop=.254, lean=18, h=(-.135, -.63, .06))], 4.0, LOWER,
+   dict(WIDE, **KB, fw=.20, fo=34, kn=(1.45, 0, 1), pin=(0, 0, .105)),
+   own=lambda S: dict(sh=(-.013, -.03, .14) if S > .97 else (.020, -.03, .115)),
+   root='high', zpin='hands', arm='ik', far=1, rig='grip', load=.3,
+   gear=lambda g: bell(g, None, 'hang'), camera=(.62, .21, 1))
 
 
 # --- wall and floor

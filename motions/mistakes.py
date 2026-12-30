@@ -160,7 +160,9 @@ def of(e):
         if i == 'inchworm-push-up': return [M('back', 'Back rounds', 'back', 'side', each(rounded)), neck(), TEMPO]
         if i == 'spiderman-push-up': return [flare(), half('Only half of the way down', 'elbows', .45, 'side'), neck()]
         if i in ('weighted-push-up', 'weighted-dips'): set_ = 'g_push'
-        if i == 'froggers': return [knees(.28), neck(), back(18)]
+        if i == 'froggers':
+            plank = each(lambda k, x: rounded(k, x) if not k['bend'] else None)
+            return [knees(.28), neck(), M('back', 'Back stays rounded in the plank', 'back', 'side', plank)]
         if i == 'dumbbell-standing-calf-raise': set_ = 'e_glutes'
         if i == 'dumbbell-hip-thrust': set_ = 'd_hinge'
         if i == 'reverse-grip-lat-pulldown': set_ = 'l_pulls'
