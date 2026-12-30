@@ -3,6 +3,7 @@ import numpy as np
 
 import shapes
 from body import X, Y, Z, V, around, pitch, roll, unit
+from flow import skin_part
 from gear import FRAME, PAD, ROPE
 from gym import Piece
 from lib import ALL, CHEST, mirror
@@ -12,13 +13,40 @@ def sit_up(e):
     # One continuous curl and its reverse. The head leads the ribs and the
     # pelvis follows as the lumbar spine leaves the mat or the decline pad.
     if e['id'] == 'decline-sit-up':
-        up = [dict(bend=2), dict(lean=-102, bend=13, nod=12), dict(lean=-88, bend=28, nod=10),
-              dict(lean=-57, bend=28, nod=7), dict(lean=-34, bend=18, nod=6)]
+        decline_bench(e['spec'])
+        up = [{}, dict(lean=-111, bend=37, nod=12), dict(lean=-95, bend=40, nod=10),
+              dict(lean=-76, bend=47, nod=7), dict(lean=-69, bend=53, nod=6)]
     else:
         e['spec']['base'] = dict(e['spec']['base'], floor=.016, fy=.012)
         up = [dict(lean=-87), dict(lean=-85, bend=11, nod=10), dict(lean=-72, bend=27, nod=8),
               dict(lean=-43, bend=25, nod=5), dict(lean=-22, bend=16, nod=4)]
     e['spec'].update(keys=up + up[-2:0:-1], times=None, flow=True)
+
+
+def decline_bench(s):
+    bench = Piece('ab-bench', (0, 0, -.43))
+    c, n = bench.face(bench.spot('seat-pad', 'uphol'), Y)
+
+    def bottom(S):
+        # Rest the lumbar spine on the seat and the shoulder blades on
+        # the steeper pad. The two bodies have different lumbar curves.
+        return dict(lean=-115, bend=30.89) if S > .97 else dict(lean=-132, bend=49.57)
+
+    def seated(f, w, m, pose):
+        # As the pelvis rolls, follow the lowest point on the skin vertically.
+        q = skin_part(f.b, ('pelvis', 'thigh'), 1).pose(m)
+        return Y * (((q - c) @ n).min() / n[1])
+
+    def hooked(k, sw, p):
+        b, F = p['b'], pitch(49)
+        ankle = V(.14 if k == 'R' else -.14, .701, .106 if p['S'] > .97 else .1095)
+        sole = ankle - F @ (b.p['ankle' + k] * V(0, 1, 1) - V(0, .003, .5 * (b.toe + b.heel)))
+        return sole, F @ Y, F @ Z
+
+    s['base'] = dict(hip=(0, .69, -.276), kn=(.046, 1, .3), nod=6, hd=s['base']['hd'], el=s['base']['el'])
+    s['modes'] = dict(root='sit', still=False, piece=bench, leg='on', step=hooked, af='c', own=bottom,
+                      sit=[('hips', lambda sw, p: Z * (-.276 if p['S'] > .97 else -.273), Z),
+                           (seated, lambda sw, p: Y * .00036, Y)])
 
 
 def temple(f, k, s, sh, p, C):
@@ -71,9 +99,14 @@ def ghd(g):
     g.box([0, .03, z], [.70, .06, .10])
 
     ankle = g.at('ankleR')
-    plate = g.skin(('footL', 'footR'), step=1)[:, 2].min()
-    g.slab([0, ankle[1] - .07, plate], Z, (.46, .39, .03), FRAME, .008)
-    end = plate - .05
+    # Match the heel-to-ball slope, then put the front face just behind
+    # the closest point of either sole over the entire rep.
+    normal = pitch(-1.95 if g.S > .97 else -.67) @ Z
+    sole = g.skin(('footL', 'footR'), every=1, step=1)
+    centre = V(0, ankle[1] - .07, 0)
+    centre += Z * (((sole - centre) @ normal).min() - .0007) / normal[2]
+    g.slab(centre, normal, (.46, .39, .03), FRAME, .008)
+    end = centre[2] - .05
     g.beam([0, .03, end], [0, ankle[1], end], .07)
     g.box([0, .03, end], [.70, .06, .10])
     for h in (.06, .42):
@@ -165,6 +198,69 @@ def rack_pull(e):
     e.update(gear=power_rack, camera=(1, .45, .36))
 
 
+def wall_sit(e):
+    def face(S):
+        return -.604 if S > .97 else -.556
+
+    def seated(S):
+        # Level thighs and vertical shins. Counter the pelvic tilt with
+        # lumbar flexion to line up the glutes and shoulder blades.
+        if S > .97:
+            return dict(hip=(0, .532, -.479), kn=(.267, 1, 1), lean=-22, bend=40.3, nod=-13, fy=.0011)
+        return dict(hip=(0, .53864, -.456), kn=(.2835, 1, 1), lean=-34, bend=49.88, nod=-10, fy=.0007)
+
+    def back(f, w, m, pose):
+        return Z * skin_part(f.b, ('pelvis', 'thigh', 'chest'), 1).pose(m)[:, 2].min()
+
+    e['gear'] = lambda g: g.box([0, 1, face(g.S) - .03], [1.3, 2, .06], 0xDDE3E6, .01)
+    s = e['spec']
+    s['base'] = dict(s['base'], fw=.111, fz=0)
+    s.update(keys=[{}, {}], modes=dict(root='sit', own=seated, still=False, sit=[
+        ('hips', lambda sw, p: p['hip'] * p['S'], Y),
+        (back, lambda sw, p: Z * (face(p['S']) + .0001), Z)]))
+
+
+def seal_row(e):
+    height, length, width, centre = .76, 1.47, .30, .042
+
+    def high_bench(g):
+        # Centre the library bench under the chest and shins. Set the pad,
+        # rail and tops of the uprights together, leaving the feet on the floor.
+        c = g.flat_bench(length, wide=width)
+        for v in g.mesh.v:
+            v[:, 0] -= c[0]
+            v[:, 2] += centre - c[2]
+            v[v[:, 1] > .2, 1] += height - c[1]
+
+    def prone(f, w, m, pose):
+        q = skin_part(f.b, ('chest', 'pelvis', 'thigh', 'shin'), 1).pose(m)
+        over = (abs(q[:, 0]) < width / 2 - .024) & (q[:, 2] > centre - length / 2 + .008)
+        return Y * q[over, 1].min()
+
+    def legs(S):
+        if S > .97:
+            return dict(lean=93.85, hf=18.85, kb=5.94)
+        return dict(lean=90, hf=14.7, kb=8.22)
+
+    def row(f, k, sign, sh, p, C):
+        # At full extension allow for the width of the grip and the offset
+        # from wrist to shaft. Pull towards the ribs, short of the centre rail.
+        b, t = f.b, p['sw' + k]
+        x = sign * b.h * p['gw']
+        hand = around(k, -sign * X, b)
+        offset = hand(-Y) @ b.grip[k]
+        low = np.sqrt(b.arm**2 - (x - sh[0] - offset[0])**2) - offset[1]
+        grip = V(x, sh[1] - low + t * (low - .352), sh[2] - t * .16)
+        return grip, hand, C @ V(sign * .48, -.4, -1)
+
+    e['gear'] = high_bench
+    s = e['spec']
+    s['base'] = dict(hip=(0, .96, 0), bend=-.3, ha=0, ap=18, gw=.185, nod=-14)
+    s.update(keys=[dict(sw=0), dict(sw=1)], modes=dict(
+        root='sit', still=False, sit=[(prone, lambda sw, p: Y * (height + .00075), Y)],
+        own=legs, leg='fk', af='c', arm='own', own_arm=row))
+
+
 for exercise in ALL:
     name = exercise['id']
     if name in ('sit-up', 'dumbbell-situp', 'decline-sit-up'):
@@ -177,3 +273,7 @@ for exercise in ALL:
         archer(exercise)
     elif name == 'barbell-rack-pull':
         rack_pull(exercise)
+    elif name == 'wall-sit':
+        wall_sit(exercise)
+    elif name == 'seal-row':
+        seal_row(exercise)
