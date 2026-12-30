@@ -319,13 +319,46 @@ def bench_dips(e):
                       own_arm=on_edge, asis=True, touch=True)
 
 
-def jumping_jack(e):
-    # Keep a soft elbow and finish in a high V. The overhead skin distributes
-    # the lift across the shoulder instead of pulling the lat up with the arm.
-    e['rig'] = 'overhead'
+def jump_arms(e):
+    # Sweep forward of the frontal plane. Turn the elbow crease out as
+    # the arm rises, keeping the wrist in line with the open hand.
+    plane = np.radians(38)
+    radial = V(np.cos(plane), 0, np.sin(plane))
+    front = V(-np.sin(plane), 0, np.cos(plane))
+
+    def lift(angle, turn):
+        t, a = np.radians([angle, turn])
+        upper = radial * np.sin(t) - Y * np.cos(t)
+        tangent = radial * np.cos(t) + Y * np.sin(t)
+        return dict(u=upper, el=-front * np.cos(a) - tangent * np.sin(a), eb=8, tw=85)
+
+    e['rig'] = 'palm-overhead'
     s = e['spec']
-    s['keys'][2] = dict(s['keys'][2], u=(.56, 1, .12), el=(.65, -.2, -1),
-                        eb=14, sh=(0, -.031, 0))
+    s['modes'] = dict(s['modes'], af='c')
+    keys = s['keys'] = [dict(k) for k in s['keys']]
+    if e['id'] == 'jumping-jack':
+        up = [(12, 15), (86, 38), (141, 38)]
+    else:
+        # Express the original hanging arms in chest axes for the crouch.
+        for i in (0, 8):
+            local = pitch(-keys[i]['lean'])
+            keys[i].update(u=local @ keys[i]['u'], el=local @ s['base']['el'])
+        up = [None, (26, 15), (53, 25), (93, 35), (142, 38)]
+    top = len(up) - 1
+    for i, angles in enumerate(up):
+        if angles:
+            for j in {i, (2 * top - i) % len(keys)}:
+                keys[j].update(lift(*angles))
+    keys[top]['sh'] = (.018, .008, 0)
+
+
+def prone_raises(e):
+    # Thumbs up. Finish the Y diagonally above the shoulders and the T
+    # level with them, both in the plane of the inclined torso.
+    e['rig'] = 'palm-overhead'
+    keys = e['spec']['keys'] = [dict(k) for k in e['spec']['keys']]
+    keys[1].update(u=(1, 1, 0), el=(.66, -.66, -.34), tw=12, sh=(.01, 0, -.013))
+    keys[3].update(u=(1, 0, 0), el=(0, -.94, -.34), tw=12, sh=(0, 0, -.015))
 
 
 def seated_calf(e):
@@ -514,7 +547,7 @@ def zercher(e):
     s['keys'] = [dict(drop=.005, lean=1), dict(drop=.278, lean=12)]
     s['modes'] = dict(af='c', load=.17, own=lambda S: dict(u=(-.05, -1, 1.02), el=(.16, -1, -.4)) if S < .97 else {},
                       asis=True, touch=True)
-    e.update(prop=None, gear=bar, bar=(0, 0, 0), camera=(1, .32, .62))
+    e.update(rig='fist', prop=None, gear=bar, bar=(0, 0, 0), camera=(1, .32, .62))
 
 
 for exercise in ALL:
@@ -535,8 +568,10 @@ for exercise in ALL:
         seal_row(exercise)
     elif name == 'bench-dips':
         bench_dips(exercise)
-    elif name == 'jumping-jack':
-        jumping_jack(exercise)
+    elif name in ('jumping-jack', 'star-jump'):
+        jump_arms(exercise)
+    elif name == 'prone-y-t-raises':
+        prone_raises(exercise)
     elif name == 'seated-calf-raise':
         seated_calf(exercise)
     elif name in ('machine-horizontal-leg-press', 'single-leg-press'):
