@@ -199,6 +199,9 @@ def rack_pull(e):
 
 
 def wall_sit(e):
+    from body import yaw
+    from flow import Flow
+
     def face(S):
         return -.604 if S > .97 else -.556
 
@@ -212,12 +215,47 @@ def wall_sit(e):
     def back(f, w, m, pose):
         return Z * skin_part(f.b, ('pelvis', 'thigh', 'chest'), 1).pose(m)[:, 2].min()
 
+    def seated_frames(f):
+        # The shoulder blades share skin weights with the arms. Solve the
+        # original wall contact first so moving a hand cannot shift the hips.
+        frames, joints, _ = Flow(f.b, dict(f.spec, modes=wall), f.n).clear_run()
+        for p, m, w in zip(f.P, frames, joints):
+            p['seat'] = w['hips']
+            # Bring the shoulders forward enough to clear the wall and ribs.
+            p['shL'] = p['shR'] = V(.023, 0, .080) if f.S > .97 else V(0, 0, .021)
+            for k in 'LR':
+                along = unit(w['knee' + k] - w['hip' + k])
+                across = unit(np.cross(m[f.b.index['thigh' + k], :, 2], along))
+                p['lap' + k] = w['hip' + k], np.stack([across, np.cross(along, across), along], 1)
+
+    def palms(f, k, sign, sh, p, C):
+        if 'seat' not in p:
+            seated_frames(f)
+        hip, thigh = p['lap' + k]
+        # Fit the heel of the open palm and the finger pads to the two
+        # thigh profiles. Allow for the change in slope above the kneecap.
+        slope = max(0, -thigh[1, 2])
+        inward = max(0, .26 - sign * thigh[0, 2])
+        if f.S > .97:
+            centre = V(sign * .051, .1626 + .0013 * slope, .272)
+            tilt = yaw(-sign * 15) @ pitch(22 - 2.7 * slope) @ roll(-sign * 33)
+            elbow = .19 + 1.65 * inward + .10 * slope
+        else:
+            centre = V(sign * .037, .1292 + .00085 * slope, .230)
+            tilt = yaw(-sign * 16) @ pitch(13.9 - .37 * slope) @ roll(-sign * 30)
+            elbow = .19 + 1.35 * inward
+        hand = thigh @ tilt @ around(k, -sign * X, f.b)(Z)
+        return hip + thigh @ centre, hand, V(sign * elbow, 0, -1)
+
     e['gear'] = lambda g: g.box([0, 1, face(g.S) - .03], [1.3, 2, .06], 0xDDE3E6, .01)
     s = e['spec']
     s['base'] = dict(s['base'], fw=.111, fz=0)
-    s.update(keys=[{}, {}], modes=dict(root='sit', own=seated, still=False, sit=[
+    wall = dict(root='sit', still=False, sit=[
         ('hips', lambda sw, p: p['hip'] * p['S'], Y),
-        (back, lambda sw, p: Z * (face(p['S']) + .0001), Z)]))
+        (back, lambda sw, p: Z * (face(p['S']) + .0001), Z)])
+    s.update(keys=[{}, {}], modes=dict(root='sit', own=seated, still=False, arm='own', own_arm=palms,
+                                      asis=True, touch=True, stiff=True,
+                                      sit=[('hips', lambda sw, p: p['seat'], a) for a in (Y, Z)]))
 
 
 def seal_row(e):
