@@ -1,8 +1,10 @@
 """Owner review. Edit the registered entries and keep their original sets and mistake rules."""
 import numpy as np
 
+import shapes
 from body import X, Y, Z, V, around, pitch, roll, unit
 from gear import FRAME, PAD, ROPE
+from gym import Piece
 from lib import ALL, CHEST, mirror
 
 
@@ -116,6 +118,53 @@ def archer(e):
                       leg='on', step=toes, arm='flat', own=lambda S: dict(h=(.490 if S > .97 else .435, 0, 0)))
 
 
+RACK_BAR = .545  # centre of the 28 mm shaft, just above the knee
+
+
+def power_rack(g):
+    # The export combines the uprights, cups and safeties into one static mesh.
+    # Lower both safety assemblies on a private copy, leaving the feet on the floor.
+    rack = Piece('power-rack')
+    g.mesh = shapes.load(rack.d['groups'][0]['mesh'])
+    v = g.mesh.v[0]
+    top = rack.d['marks']['barRests.17.right'][1]
+    x, y, z = v.T
+    rail = (abs(x) < .57) & (abs(z) < .495) & (y > top - .09) & (y < top + .01)
+    # Each material has a contiguous safety section, including the end tabs
+    # that extend a few mm past the inside faces of the uprights.
+    # Allow 0.3 mm for the raised screw heads and the pose solver's tolerance.
+    for indices in g.mesh.i:
+        section = indices[rail[indices]]
+        if section.size:
+            y[section.min():section.max() + 1] += RACK_BAR - .0143 - top
+    z += .10
+    # The camera caps the height of stationary meshes. Give it a segment
+    # entirely inside the rack's existing overhead pull-up bar.
+    g.rod(lambda i: V(-.5, 2.184, .773), lambda i: V(.5, 2.184, .773), .004, FRAME)
+
+
+def rack_pull(e):
+    def bar_height(sw, p):
+        # The bar rises a little farther if the lifter leans back at lockout.
+        high, extra = (.853, .024) if p['S'] > .97 else (.832, .020)
+        high += extra * max(0, -p['bend'] / 13)
+        return Y * (RACK_BAR + (high - RACK_BAR) * sw * (1 + .27 * (1 - sw)))
+
+    def balance(f, w, m, pose):
+        bar = (w['gripL'] + w['gripR']) / 2
+        return f.b.com(w, [(f.load, bar)]) - f.foot_mid(pose)
+
+    # Constrain the height of the hanging bar in every form. Let the hips
+    # move back to balance the load, as in the original deadlift.
+    s = e['spec']
+    s['base'] = dict(s['base'], hip=(0, .79, -.30))
+    s['keys'] = [dict(key, sw=i) for i, key in enumerate(s['keys'])]
+    s['modes'] = dict(s['modes'], root='sit', still=False,
+                      sit=[('hands', bar_height, Y), (balance, lambda sw, p: V(0, 0, 0), Z)])
+    del s['modes']['fit']
+    e.update(gear=power_rack, camera=(1, .45, .36))
+
+
 for exercise in ALL:
     name = exercise['id']
     if name in ('sit-up', 'dumbbell-situp', 'decline-sit-up'):
@@ -126,3 +175,5 @@ for exercise in ALL:
         glute_ham(exercise)
     elif name == 'archer-push-up':
         archer(exercise)
+    elif name == 'barbell-rack-pull':
+        rack_pull(exercise)
