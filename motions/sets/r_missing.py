@@ -714,7 +714,7 @@ from sets.e_glutes import SIDE, sidemat
 from sets.l_pulls import H, OV
 
 def wall_z(S):
-    return (.61 if S > .97 else .58) * S
+    return (.855 if S > .97 else .824) * S
 
 def wall_hand(f, k, s, sh, p, axes):
     # Rotate the floor contact to the wall, fingers up.
@@ -728,19 +728,23 @@ def wall_hand(f, k, s, sh, p, axes):
 def wall(g):
     g.box([0, .97 * g.S, wall_z(g.S) + .025], [.92, 1.94 * g.S, .05], STEEL)
 
-ex('Wall Push-Up', PU, [dict(lean=5, hip=(0, 0, .025)), dict(lean=19, hip=(0, 0, .24))],
+# Start past the toes, then tip the whole plank about the ankles.
+ex('Wall Push-Up', PU, [dict(lean=16, hip=(0, 0, .16)), dict(lean=29, hip=(0, 0, .351))],
    3.2, LOWER, dict(fw=.076, fo=4, drop=-.02, nod=3, el=(.75, -1, -.06)),
    root='high', arm='own', own_arm=wall_hand, stiff=True,
    rig='palm-bend', gear=wall, camera=(1, .16, -.52))
 
-# Press up, transfer weight to the planted hand, then open to a T.
-T_HIGH = dict(lean=77, ap=-11)
-T_LOW = dict(lean=91.5, ap=-6)
-T_SHIFT = dict(lean=77.9, ap=-11, pside=5)
-T_OPEN = dict(lean=68.7, pturn=44, pside=6.5, ha=-.92, hfL=-4.5, hfR=7.5, ap=-6,
+# Press up, shift onto the left palm and roll the knees with the pelvis.
+T_HIGH = dict(lean=77.1, sh=(.008, 0, 0))
+T_LOW = dict(lean=91.5, sh=(.008, 0, 0))
+T_SHIFT = dict(lean=78.1, pside=-3.4, sh=(.008, 0, 0), knL=(-.17, -1, .16), knR=(.17, -1, .16))
+T_OPEN = dict(lean=70.25, pturn=44, turn=.6, shL=(0, 0, -.007), shR=(.008, 0, 0),
+              knL=(-1, -1, .1), knR=(1, -1, .1),
               flR=0, uR=(1, .02, .08), elR=(.08, -1, -.22))
-T_SIDE = dict(lean=60.7, pturn=90, pside=6, ha=-7.45, hfL=-7, hfR=10, ap=3,
-              flR=0, uR=(.03, 1, .205), elR=(1, 0, -.22))
+# Stack the shoulders across the sloping plank. The small outward angle
+# of the upper arm cancels the last four degrees of elbow bend at the wrist.
+T_SIDE = dict(lean=58.6, pturn=90, turn=7.6, side=7, shL=(-.018, -.054, 0),
+              knL=(-1, 0, 0), knR=(1, 0, 0), flR=0, uR=(.033, 1, 0), elR=(1, 0, 0))
 
 def t_arm(f, k, s, sh, p, axes):
     # Unfold the wrist as the free hand lifts and sweep a straight arm up.
@@ -750,26 +754,60 @@ def t_arm(f, k, s, sh, p, axes):
     pole = unit(side * p['el' + k])
     t = p['fl' + k]
     if t >= 1: return pin, lambda axis: flat, pole
-    hand, q, _ = f.fk(k, s, sh, unit(side * p['u' + k]), pole, 6, 171, 0)
+    hand, q, _ = f.fk(k, s, sh, unit(side * p['u' + k]), pole, 4, 171, 0)
     at = (1 - t) * hand + t * pin + .11 * t * (1 - t) * Y
     turn = blend(q(Z), flat, t)
     return at, lambda axis: turn, pole
 
-def foot_edges(f, w, M, pose):
-    # The toes turn sideways around the ankles as the feet roll onto their edges.
-    at = f.point('tips', w, M, pose)
-    at[0] = f.point('feet', w, M, pose)[0]
-    at[1] = skin_part(f.b, ('foot',), 3).pose(M)[:, 1].min()
-    return at
+def t_sole(a):
+    return roll(a) @ pitch(68 + abs(a) / 4)
 
-T_REP = [(0, 0), (.1, 1), (.19, 0), (.23, 2), (.28, 3), (.33, 4), (.36, 4), (.41, 3), (.46, 2)]
+def t_foot(k, sw, p):
+    b, a = p['b'], p['pturn']
+    sd = -1 if k == 'L' else 1
+    angles = np.arange(-90, 91)
+    # Roll from the toes to either edge. Cancel the displacement of the
+    # current contact point at each degree, once per foot and body.
+    paths = b.__dict__.setdefault('t_roll', {})
+    if k not in paths:
+        b.stand(k, t_sole(0), 0, 0)
+        frames = np.array([t_sole(i) for i in angles])
+        heights = b.soles[k] @ frames[:, 1].T
+        contact = b.soles[k][heights.argmin(0)]
+        step = np.einsum('ijk,ik->ij', -np.diff(frames, axis=0), (contact[:-1] + contact[1:]) / 2)
+        path = np.vstack((V(0, 0, 0), step.cumsum(0)))
+        path -= path[90]
+        path[:, 1] = -heights.min(0)
+        paths[k] = path.T
+    F = t_sole(a)
+    ankle = V(sd * .13, 0, -1.373) * p['S']
+    ankle += [np.interp(a, angles, row) for row in paths[k]]
+    # The skin over the inside ankle follows the shin as well as the foot.
+    ankle[1] += (.009 if p['S'] > .97 else .007) * np.clip((sd * a - 84) / 6, 0, 1)
+    sole = V(0, .003, .5 * (b.toe + b.heel)) - b.p['ankle' + k] * V(0, 1, 1)
+    return ankle + F @ sole, F @ Y, F @ Z
+
+def foot_edges(f, w, M, pose):
+    # Both legs stay long. The pelvis lies on the perpendicular bisector
+    # of the two ankle targets after subtracting the hip offsets.
+    b, P = f.b, pose['pelvis']
+    left, right = [pose['feet'][k][0] - P @ (b.p['hip' + k] - b.p['hips']) for k in 'LR']
+    d = (right - left) / 2
+    axis = P @ Y
+    if f.S > .97: axis += .11 * P[1, 0] ** 2 * Y   # space for the broader supporting shoulder
+    line = unit(axis - X * ((axis @ d) / d[0]))
+    hips = (left + right) / 2 + line * np.sqrt((.999 * (b.thigh + b.shin)) ** 2 - d @ d)
+    return w['hips'] - hips
+
+T_REP = [(0, 0), (.085, 1), (.17, 0), (.205, 2), (.256, 3), (.315, 4), (.37, 4),
+         (.423, 3), (.465, 2), (.493, 0)]
 ex('T Push-Up', 'ch tr.8 ob.8 fd.7 co.7',
    [T_HIGH, T_LOW, T_SHIFT, T_OPEN, T_SIDE, mirror(T_SHIFT), mirror(T_OPEN), mirror(T_SIDE)],
    8.4, T_REP + [(t + .5, j + 3 if j >= 2 else j) for t, j in T_REP] + [(1, 0)],
-   dict(pin=(0, 0, -1.355), u=(.45, -1, .17), fl=1, el=(.62, .08, -1),
-        kb=3, hf=1.5, ha=2.7, nod=-8), root='pin', at=foot_edges, leg='fk',
-   own=lambda S: dict(sh=(-.007, .002, 0) if S > .97 else (.038, -.018, .01)),
-   arm='own', own_arm=t_arm, stiff=True, rig='palm-bend', camera=(.9, .32, 1))
+   dict(fo=0, kn=(0, -1, .16), u=(.45, -1, .17), fl=1, el=(.62, .08, -1), nod=-8),
+   root='pin', at=foot_edges, leg='on', step=t_foot,
+   own=lambda S: dict(sh=(-.024, .075 if S > .97 else .03, 0)),  # raised shoulder in T_SIDE
+   arm='own', own_arm=t_arm, stiff=True, rig='palm-bend', camera=(.42, .38, 1))
 
 def march_support(S):
     if S > .97: return dict(pin=(0, .056, -1.03), u=(.30, -.115, 1))
@@ -780,13 +818,17 @@ ex('Glute Bridge March', 'g h.7 co.7 hf.5 q.3',
    {**BRIDGE, **PALMS, 'fz': -.15}, own=march_support,
    rig='palm-flat', gear=lambda g: g.mat(-1.45, -.36, .82), lift=0, **ONBACK)
 
-# Put the working leg a little in front so it clears the upper leg.
-ex('Side-Lying Hip Adduction', 'ad co.3', [dict(haL=2.9), dict(haL=-6)], 3.2, REP,
-   {**SIDELIE, 'floor': .019, 'hfL': 16, 'kb': 3, 'hfR': -4, 'uL': (.11, 1, .25),
-    'ebL': 85, 'tilt': 16, 'ebR': 12},
-   own=lambda S: dict(side=-6, haR=-16.6, uR=(.12, -1, .12)) if S > .97
-   else dict(side=-.6, haR=-16, uR=(.16, -1, .12)),
-   **{**SIDE, 'gear': sidemat, 'on': ('upperL', 'chest', 'fore0L')}, leg='fk')
+# Cross the top foot in front of the lower knee. Only the straight leg lifts.
+def adduction_mat(g):
+    g.box([-.05, .006, .10], [1.9, .012, .86], BLUE, .005)
+
+ex('Side-Lying Hip Adduction', 'ad co.3', [dict(haL=2.65), dict(haL=-13.6)], 3.2, REP,
+   dict(SIDELIE, floor=.019, hfL=2, kbL=3, uL=(.11, 1, .25), ebL=85, tilt=16,
+        fwR=.19, fzR=.325, fyR=.012, foR=-40, knR=(.4, 1, .5),
+        hR=(-.32, .013, .344), elR=(.25, -1, .85)),
+   own=lambda S: dict(side=-6 if S > .97 else -.6),
+   **{**SIDE, 'gear': adduction_mat, 'on': ('upperL', 'chest', 'fore0L')},
+   legL='fk', legR='plant', armR='flat')
 
 # Turn the pelvis with the knees, keeping the chest square to the bar.
 ex('Hanging Oblique Knee Raise', 'ob co.9 hf.8 fa.3',
