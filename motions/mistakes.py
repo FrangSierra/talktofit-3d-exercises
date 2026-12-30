@@ -171,6 +171,16 @@ def of(e):
         if i == 'iso-lateral-low-row': return [half('Elbows stop too early', 'elbows'), shrug(), neck()]
         if i == 'dumbbell-renegade-row': return [sag(), half('Elbows stop too early', 'elbows'), neck()]
         if i in ('machine-squat', 'landmine-squat-press', 'kettlebell-sumo-squat'): return [knees(.34), half('Squat is too shallow', 'hips', .55, 'side'), TEMPO]
+        if i == 'wall-push-up': return [flare(), half('Chest stops too far from the wall', 'elbows', .5, 'side'), TEMPO]
+        if i == 't-push-up':
+            shallow = M('half', 'Push-up is too shallow', 'elbows', 'side', each(lambda k, x: k.update(lean=83) if k['lean'] > 90 else None))
+            return [shallow, neck(-26, 1, 'Head tips back'), TEMPO]
+        if i == 'glute-bridge-march': return [M('sag', 'Hips drop during the march', 'hips', 'side', add(1, 0, lean=13)), half('Knee stops too low', 'hips'), TEMPO]
+        if i == 'side-lying-hip-adduction': return [half('Lower leg lifts only a little', 'hips', .35), M('soft', 'Lower knee bends', 'knees', 'home', add(1, 0, 'L', kb=35, hf=17)), TEMPO]
+        if i == 'hanging-oblique-knee-raise': return core(e, has, arm)
+        if i == 'star-jump': return [stiff(), half('Arms stop too early', 'shoulders', .55, only=('u',)), tip(20, 'Chest falls forward', 1.)]
+        if i == 'dumbbell-clean': set_ = 'n_power'
+        if i == 'dumbbell-overhead-carry': return [M('side', 'Body tips to one side', 'torso', 'front', add(1, 1, side=13)), M('bent', 'Overhead elbow bends', 'elbows', 'home', add(1, 1, 'L', eb=38))]
     if set_ == 'a_squat':
         shallow = half('Squat is too shallow', 'hips', .52, 'side')
         if i == 'wall-sit': return [M('high', 'Sitting too high', 'hips', 'side', each(lambda k, x: k.update(hip=num(k['hip']) + V(0, .17, 0)))), tip(16, 'Back leaves the wall', 1.), knees(.27)]

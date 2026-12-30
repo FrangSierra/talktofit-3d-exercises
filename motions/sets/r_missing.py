@@ -687,3 +687,142 @@ ex('Kettlebell Sumo Squat', 'ad g.95 q.85 h.4',
    {**WIDE, 'fw': .19, 'kn': (.8, .05, 1), 'th': (-1, 0, 0), 'el': (1, 0, -.12)},
    own=lambda S: dict(gw=.0295, bar=(-.558, .204)) if S > .97 else dict(gw=.026, bar=(-.577, .174)),
    **LONG_ARMS, rig='grip', load=.3, gear=lambda g: bell(g, None, 'hang'), camera=(.62, .21, 1))
+
+
+# --- wall and floor
+from flow import blend
+from sets.e_glutes import SIDE, sidemat
+from sets.l_pulls import H, OV
+
+def wall_z(S):
+    return (.61 if S > .97 else .58) * S
+
+def wall_hand(f, k, s, sh, p, axes):
+    # Rotate the floor contact to the wall, fingers up.
+    q = around(k, -s * X, f.b)(Z)
+    depth = f.b.lay(k, q, 0, 0)[1] + .0025
+    span = .21 if f.S > .97 else .17
+    at = V(s * span * f.S, 1.45 * f.S, wall_z(f.S) - depth)
+    x, y, z = p['el' + k]
+    return at, lambda axis: pitch(-90) @ q, unit(V(s * x, y, z))
+
+def wall(g):
+    g.box([0, .97 * g.S, wall_z(g.S) + .025], [.92, 1.94 * g.S, .05], STEEL)
+
+ex('Wall Push-Up', PU, [dict(lean=5, hip=(0, 0, .025)), dict(lean=19, hip=(0, 0, .24))],
+   3.2, LOWER, dict(fw=.076, fo=4, drop=-.02, nod=3, el=(.75, -1, -.06)),
+   root='high', arm='own', own_arm=wall_hand, stiff=True,
+   rig='palm-bend', gear=wall, camera=(1, .16, -.52))
+
+# Press up, transfer weight to the planted hand, then open to a T.
+T_HIGH = dict(lean=77, ap=-11)
+T_LOW = dict(lean=91.5, ap=-6)
+T_SHIFT = dict(lean=77.9, ap=-11, pside=5)
+T_OPEN = dict(lean=68.7, pturn=44, pside=6.5, ha=-.92, hfL=-4.5, hfR=7.5, ap=-6,
+              flR=0, uR=(1, .02, .08), elR=(.08, -1, -.22))
+T_SIDE = dict(lean=60.7, pturn=90, pside=6, ha=-7.45, hfL=-7, hfR=10, ap=3,
+              flR=0, uR=(.03, 1, .205), elR=(1, 0, -.22))
+
+def t_arm(f, k, s, sh, p, axes):
+    # Unfold the wrist as the free hand lifts and sweep a straight arm up.
+    flat = around(k, -s * X, f.b)(Z)
+    pin = f.b.lay(k, flat, s * .19 * f.S, 0)
+    side = V(s, 1, 1)
+    pole = unit(side * p['el' + k])
+    t = p['fl' + k]
+    if t >= 1: return pin, lambda axis: flat, pole
+    hand, q, _ = f.fk(k, s, sh, unit(side * p['u' + k]), pole, 6, 171, 0)
+    at = (1 - t) * hand + t * pin + .11 * t * (1 - t) * Y
+    turn = blend(q(Z), flat, t)
+    return at, lambda axis: turn, pole
+
+def foot_edges(f, w, M, pose):
+    # The toes turn sideways around the ankles as the feet roll onto their edges.
+    at = f.point('tips', w, M, pose)
+    at[0] = f.point('feet', w, M, pose)[0]
+    at[1] = skin_part(f.b, ('foot',), 3).pose(M)[:, 1].min()
+    return at
+
+T_REP = [(0, 0), (.1, 1), (.19, 0), (.23, 2), (.28, 3), (.33, 4), (.36, 4), (.41, 3), (.46, 2)]
+ex('T Push-Up', 'ch tr.8 ob.8 fd.7 co.7',
+   [T_HIGH, T_LOW, T_SHIFT, T_OPEN, T_SIDE, mirror(T_SHIFT), mirror(T_OPEN), mirror(T_SIDE)],
+   8.4, T_REP + [(t + .5, j + 3 if j >= 2 else j) for t, j in T_REP] + [(1, 0)],
+   dict(pin=(0, 0, -1.355), u=(.45, -1, .17), fl=1, el=(.62, .08, -1),
+        kb=3, hf=1.5, ha=2.7, nod=-8), root='pin', at=foot_edges, leg='fk',
+   own=lambda S: dict(sh=(-.007, .002, 0) if S > .97 else (.038, -.018, .01)),
+   arm='own', own_arm=t_arm, stiff=True, rig='palm-bend', camera=(.9, .32, 1))
+
+def march_support(S):
+    if S > .97: return dict(pin=(0, .056, -1.03), u=(.30, -.115, 1))
+    return dict(pin=(0, .065, -1.03), u=(.30, -.092, 1))
+
+ex('Glute Bridge March', 'g h.7 co.7 hf.5 q.3',
+   alt(up_(25), up_(25, fyL=.66, fzL=-.153, fpL=-72)), 4.8, ALT,
+   {**BRIDGE, **PALMS, 'fz': -.15}, own=march_support,
+   rig='palm-flat', gear=lambda g: g.mat(-1.45, -.36, .82), lift=0, **ONBACK)
+
+# Put the working leg a little in front so it clears the upper leg.
+ex('Side-Lying Hip Adduction', 'ad co.3', [dict(haL=2.9), dict(haL=-6)], 3.2, REP,
+   {**SIDELIE, 'floor': .019, 'hfL': 16, 'kb': 3, 'hfR': -4, 'uL': (.11, 1, .25),
+    'ebL': 85, 'tilt': 16, 'ebR': 12},
+   own=lambda S: dict(side=-6, haR=-16.6, uR=(.12, -1, .12)) if S > .97
+   else dict(side=-.6, haR=-16, uR=(.16, -1, .12)),
+   **{**SIDE, 'gear': sidemat, 'on': ('upperL', 'chest', 'fore0L')}, leg='fk')
+
+# Turn the pelvis with the knees, keeping the chest square to the bar.
+ex('Hanging Oblique Knee Raise', 'ob co.9 hf.8 fa.3',
+   alt(dict(hf=-2, kb=8, bar=(.75, 0), lean=-1),
+       dict(hf=104, kb=110, bar=(.74, .06), lean=-8, bend=12, pturn=30, twist=-30)),
+   5.6, ALT, dict(pin=(0, H, 0), gw=.165, th=OV, el=(1, -.7, -.1), ha=1, ap=26),
+   **LONG_ARMS, root='pin', at='hands', axes=(0, 1, 1), leg='fk', rig='grip',
+   gear=rack, camera=(.42, .1, 1))
+
+
+# --- jump and lifts
+from sets.d_hinge import stride
+
+# The feet come together in the air, before the knees soften on landing.
+STAR_DIP = dict(drop=.105, lean=29, nod=-8, u=(.11, -1, .02))
+STAR_OFF = dict(drop=-.035, fp=28, lean=4, u=(.44, -1, .03))
+STAR_RISE = dict(drop=-.083, fy=.068, fp=35, fw=.065, u=(.9, -.68, .04))
+STAR_OUT = dict(drop=-.155, fy=.19, fp=34, fw=.165, u=(1, .1, .04))
+STAR_TOP = dict(drop=-.19, fy=.32, fp=38, fw=.272, u=(1, .92, .04))
+jump('Star Jump', [(0, STAR_DIP), (.16, STAR_OFF), (.19, STAR_RISE), (.235, STAR_OUT), (.32, STAR_TOP),
+                   (.405, STAR_OUT), (.45, STAR_RISE), (.48, STAR_OFF), (.65, STAR_DIP),
+                   (.82, dict(drop=.012, u=(.16, -1, .05)))],
+     1.65, 'q g.9 ca.8 ab.7 sd.7 ad.5 h.5', dict(fw=.042, fo=5, kn=(.08, 0, 1), eb=8),
+     camera=(.32, .14, 1))
+
+# Both bells start outside the shoes. Pull close, turn the elbows through,
+# receive in a front squat and finish standing before lowering the weights.
+DB_FLOOR = dict(drop=.29, lean=61, nod=-12, h=(.186, -.64, -.07))
+DB_KNEES = dict(drop=.12, lean=50, nod=-10, h=(.185, -.64, -.075))
+DB_DRIVE = dict(drop=.045, lean=14, h=(.178, -.64, .02))
+DB_EXTEND = dict(drop=-.026, lean=-3, fp=21, h=(.136, -.61, .095), sh=(0, .04, 0))
+DB_PULL = dict(drop=.018, lean=0, h=(.116, -.28, .23), el=(1, .4, -.35),
+               th=(-.75, .5, .45), sh=(0, .042, 0))
+DB_TURN = dict(drop=.095, lean=6, h=(.08, .01, .28), el=(.8, -.6, -.2), th=(-.85, .3, -.35))
+DB_RACK = dict(h=(.068, .151, .105), th=(-.24, -.48, -1), el=(.21, -.4, 1))
+DB_SQUAT = dict(**DB_RACK, drop=.316, lean=21)
+DB_UNRACK = dict(drop=.012, lean=2, h=(.093, .092, .235), el=(.4, -1, .3), th=(-.67, .06, -.8))
+DB_LOWER = dict(drop=.038, lean=8, h=(.098, -.27, .265), el=(.7, -.75, -.5), th=(-.55, .8, .3))
+seq('Dumbbell Clean', CM,
+    [(0, DB_FLOOR), (.12, DB_KNEES), (.20, DB_DRIVE), (.25, DB_EXTEND), (.30, DB_PULL),
+     (.35, DB_TURN), (.405, dict(**DB_RACK, drop=.18, lean=15)), (.46, DB_SQUAT),
+     (.54, dict(**DB_RACK, drop=.23, lean=17)), (.65, DB_RACK), (.70, DB_RACK),
+     (.745, DB_UNRACK), (.795, DB_LOWER), (.85, DB_DRIVE), (.92, DB_KNEES)],
+    5.2, dict(fw=.082, fo=14, kn=(.25, 0, 1), th=(0, 0, 1), el=(.45, 0, -1)),
+    quick=[(.20, .46)], arm='ik', far=.997, fit={0: ('hands', .077)}, root='bal',
+    fast=True, prop='dumbbell', held='LR', load=.25, camera=(.84, .19, 1))
+
+# Transfer weight over the supporting foot, offset slightly opposite the load.
+def overhead_stride():
+    steps = stride({}, L=.23, knee=.075)
+    for key, x in zip(steps, (.017, .069, .017, -.035)):
+        key['hip'] = (x, 0, 0)
+    return steps
+
+ex('Dumbbell Overhead Carry', 'ob co.9 sd.8 fd.8 tp.8 tr.6 fa.6', overhead_stride(), 2.8,
+   [0, .25, .5, .75], dict(fw=.034, fo=6, kn=(.08, 0, 1), uL=(.035, 1, 0),
+                          elL=(1, 0, .2), twL=103, ebL=4, uR=(.21, -1, .04), ebR=14),
+   flow=True, root='high', lift=0, rig='grip-rest', prop='dumbbell', held='L', camera=(-.66, .16, 1))
