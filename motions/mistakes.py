@@ -164,6 +164,13 @@ def of(e):
         if i == 'dumbbell-standing-calf-raise': set_ = 'e_glutes'
         if i == 'dumbbell-hip-thrust': set_ = 'd_hinge'
         if i == 'reverse-grip-lat-pulldown': set_ = 'l_pulls'
+        if i == 'stand-ups': return [knees(.3), neck(26, 1, 'Chin tucks too far'), TEMPO]
+        if i == 'cable-single-arm-reverse-fly': set_ = 'i_raise'
+        if i == 'crab-walk': return [M('sag', 'Hips drop', 'hips', 'side', add(1, 1, hip=(0, -.09, 0))), neck(25, 1)]
+        if i == 'iso-lateral-chest-press': set_ = 'h_press'
+        if i == 'iso-lateral-low-row': return [half('Elbows stop too early', 'elbows'), shrug(), neck()]
+        if i == 'dumbbell-renegade-row': return [sag(), half('Elbows stop too early', 'elbows'), neck()]
+        if i in ('machine-squat', 'landmine-squat-press', 'kettlebell-sumo-squat'): return [knees(.34), half('Squat is too shallow', 'hips', .55, 'side'), TEMPO]
     if set_ == 'a_squat':
         shallow = half('Squat is too shallow', 'hips', .52, 'side')
         if i == 'wall-sit': return [M('high', 'Sitting too high', 'hips', 'side', each(lambda k, x: k.update(hip=num(k['hip']) + V(0, .17, 0)))), tip(16, 'Back leaves the wall', 1.), knees(.27)]

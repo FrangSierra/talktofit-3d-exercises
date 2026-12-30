@@ -279,13 +279,29 @@ pullup('Machine Assisted Chin-Up', CHIN_M, **CHIN, **LONG_ARMS, gear=chin_machin
 
 def chin_belt(g):
     rack(g)
-    buckle = lambda i: g.at('hips', i) + V(0, .035, .155 if g.S > .97 else .125)
-    back = lambda i: g.at('hips', i) + V(0, .035, -.15)
+    # The belt follows the pelvis. Only the chain and plate follow gravity.
+    waist = skin_part(g.b, ('pelvis', 'chest', 'thigh'), 1)
+    angles = np.arange(20) * np.pi / 10
+    normals = np.stack([np.sin(angles), np.cos(angles)], 1)
+    # Intersect adjacent tangents to the waist. Stack three narrow bands so
+    # the edges stay flush when the player rotates each segment.
+    corners = np.linalg.inv(np.stack([normals, np.roll(normals, -1, 0)], 1))
+    def contour(i):
+        P = g.M[i][g.J.index('pelvis')][:, :3]
+        centre = g.at('hips', i) + .035 * P[:, 1]
+        q = (waist.pose(g.M[i]) - centre) @ P
+        d = (q[abs(q[:, 1]) < .043][:, [0, 2]] @ normals.T).max(0) + .013
+        xz = np.einsum('ijk,ik->ij', corners, np.stack([d, np.roll(d, -1)], 1))
+        return centre + xz @ P[:, [0, 2]].T, P[:, 1], centre + (d[0] + .009) * P[:, 2]
+    belt = g.over(contour)
+    def edge(j, h): return lambda i: belt[i][0][j] + h * belt[i][1]
+    for j in range(len(normals)):
+        for h in (-.02, 0, .02): g.rod(edge(j - 1, h), edge(j, h), .011, STRAP)
+    buckle = lambda i: belt[i][2]
     plate = lambda i: buckle(i) - Y * .51
     # The plate hangs edge on between the thighs. The chain runs through the bore.
     def link(i, s): return plate(i) + V(s * .026, .017, 0)
     for s in (-1, 1):
-        g.wrap(back, buckle, s * X, .07, STRAP, n=16)
         g.rod(lambda i, s=s: buckle(i) + X * s * .026, lambda i, s=s: link(i, s), .007)
     g.rod(lambda i: buckle(i) - X * .026, lambda i: buckle(i) + X * .026, .009)
     g.rod(lambda i: link(i, -1), lambda i: link(i, 1), .007)
@@ -476,7 +492,7 @@ ex('Dumbbell Hip Thrust', 'g h.8 co.4 q.3',
 
 # --- vertical pulls
 from gym import Piece
-from sets.l_pulls import pd, pd_seat, UN
+from sets.l_pulls import PD, pd_seat, UN
 
 def underhand_bar(g, pulley):
     # Route the column's cable over the seat, bypassing its side handle and carriage.
@@ -497,7 +513,177 @@ def underhand_bar(g, pulley):
     g.rod(lambda i: pulley, g.mid, .006, cable)
     g.bar(.17, .014)
 
-# Give the forearms room beside the chest for the full pull, elbows at the ribs.
-pd('Reverse Grip Lat Pulldown', 'la bi.8 ub.7 rd.4 fa.4', gw=.117, th=UN, el=(.14, -1, .35),
-   a=(.62, .22), b=(-.017, .26), own=lambda S: {} if S > .97 else dict(gw=.108),
+# Finish just below the chin with the elbows beside the ribs.
+ex('Reverse Grip Lat Pulldown', 'la bi.8 ub.7 rd.4 fa.4',
+   [dict(bar=(.62, .22), lean=-6, sh=(0, .012, 0)),
+    dict(bar=(.016, .208), lean=-9, sh=(0, -.01, 0), el=(.25, -1, .65))], 3.4, REP,
+   {**PD, 'th': UN, 'el': (.14, -1, .35)}, own=lambda S: dict(gw=.117 if S > .97 else .108),
+   root='fix', rig='grip',
    gear=pd_seat(underhand_bar, y=2.24, dz=.225), camera=(1, .16, -.55), **LONG_ARMS)
+
+# --- floor to standing
+# Swing the arms through as the heels draw in. Take the weight on both feet
+# before extending the legs, then absorb the landing on the way back down.
+FLAT_UP = dict(lean=-88, fz=.499, fp=-77, fo=4, kn=(.08, 1, 0),
+               u=(.14, -.04, -1), el=(.65, 1, 0), nod=5)
+ROLL_UP = dict(hip=(0, .133, -.455), lean=-70, bend=29, fz=.399, fp=-55, fo=6, fy=.045,
+               kn=(.18, 1, .2), u=(.25, 1, .37), el=(1, .14, -.3), nod=14)
+SIT_UP = dict(hip=(0, .062, -.445), lean=-15, bend=22, fz=.166, fp=-24, fy=.03,
+              kn=(.45, 1, .5), u=(.34, .02, 1), nod=6)
+ROCK_UP = dict(hip=(0, .067, -.392), lean=23, bend=19, kn=(.54, 1, .58),
+               u=(.35, .02, 1), nod=-6)
+DEEP_UP = dict(hip=(0, .346, -.262), lean=41, bend=4, u=(.26, .08, 1), nod=-12)
+EARS = dict(u=(1, .14, .12), el=(.65, -1, .45), eb=144)
+seq('Stand-Ups', 'co q g.9 hf.6 ca.5',
+    [(0, FLAT_UP), (.09, ROLL_UP), (.18, SIT_UP), (.23, ROCK_UP), (.29, DEEP_UP),
+     (.38, dict(hip=(0, .69, -.154), lean=24, u=(.62, .12, 1), eb=65)),
+     (.44, dict(hip=(0, 1.024, -.016), fp=22, **EARS)),
+     (.48, dict(hip=(0, 1.144, -.012), fy=.103, fp=27, **EARS)),
+     (.52, dict(hip=(0, 1.012, -.018), fp=18, **EARS)),
+     (.60, dict(hip=(0, .768, -.125), lean=22, u=(.62, .12, 1), eb=65)),
+     (.71, DEEP_UP), (.77, ROCK_UP), (.83, SIT_UP), (.92, ROLL_UP)],
+    4.6, dict(fw=.103, fo=17, kn=(.44, .42, 1), el=(.65, -.8, -.3), eb=9, tw=85),
+    own=lambda S: dict(hip=(0, .145, -.469 if S > .97 else -.455)),
+    root='fix', fast=True, camera=(1, .19, .46))
+
+# --- single cable
+def reverse_fly(g):
+    p = g.side_tower(.48, g.at('shoulderL')[1], .83)
+    g.cable(p, g.d_handle('L', p))
+
+ex('Cable Single Arm Reverse Fly', 'rd ub.7 tp.4 sd.4',
+   [dict(uL=(-.46, 0, 1), elL=(1, -.4, 0)), dict(uL=(1, -.02, .10), elL=(0, -.6, -1))],
+   3.4, REP, {**one_arm, 'lean': 4, 'ebL': 14, 'twL': 27},
+   rig='grip-rest', gear=reverse_fly, camera=(-.36, .29, -1))
+
+# --- walk out and back on opposite hands and feet
+def crab(left, right, shift=0):
+    # Each distance belongs to one hand and the opposite foot.
+    l, r = max(shift, 0) * .67, max(-shift, 0) * .67
+    return dict(hip=(shift, .22, (left + right) / 2),
+                hL=(.222, l, left - .25), hR=(.222, r, right - .25),
+                fzR=.62 + left, fyR=l, fzL=.62 + right, fyL=r)
+
+CRAB = [crab(0, .07), crab(.07, .07, .08), crab(.14, .07), crab(.14, .14, -.08), crab(.14, .21),
+        crab(.21, .21, .08), crab(.28, .21), crab(.28, .28, -.08), crab(.28, .35)]
+ex('Crab Walk', 'co g.8 tr.8 fd.6 h.5', CRAB, 5.6,
+   [(j / 16, min(j, 16 - j)) for j in range(17)],
+   dict(lean=-45, nod=20, fw=.096, fo=8, kn=(.15, 1, .44), hy=-12, el=(-.05, .1, -1)),
+   root='fix', arm='flat', lift=0, camera=(1, .36, .68))
+
+# --- independent plate-loaded levers
+from sets.h_press import sit_machine
+from sets.k_rows import MR, row_machine
+from sets.g_push import plank
+
+def lever_grip(pivot, radius, angles, width, thumb):
+    """Both fists follow the circular paths of the horizontal handles."""
+    def hold(k, sw, p):
+        s = 1 if k == 'R' else -1
+        lo, hi = angles[0 if p['S'] > .97 else 1]
+        angle = np.radians(lo + sw * (hi - lo))
+        hand = V(s * width, pivot[0] - radius * np.cos(angle), pivot[1] + radius * np.sin(angle))
+        return hand * p['S'], s * thumb * X
+    return hold
+
+# Press one lever while the other stays at chest height.
+ex('Iso-Lateral Chest Press', 'ch fd.6 tr.6', alt({}, dict(swL=1, elL=(1, -.62, -.2))),
+   5.4, ALT, {**SITTING, 'el': (.86, -.72, -.65)}, arm='on', root='fix', rig='grip',
+   hold=lever_grip((1.565, -.224), .67, ((14, 40), (11, 38)), .29, -1),
+   gear=sit_machine((.55, .18), x=.50, plates=True), camera=(.68, .21, 1))
+
+# Start below the chest pad. The plates rise as the handles sweep back to the waist.
+ex('Iso-Lateral Low Row', 'la ub.9 bi.7 rd.5 tp.4', [dict(sw=0), dict(sw=1)], 3.5, REP,
+   {**MR, 'el': (.22, -.56, -1)}, arm='on', root='fix', rig='grip',
+   hold=lever_grip((1.345, .245), .648, ((-4, -33), (-7, -33)), .274, 1),
+   gear=row_machine((.32, .53), x=.46, plates=True), camera=(1, .26, -.62))
+
+# Flat-ended rubber blocks give the supporting hand a stable base.
+def row_dumbbells(g):
+    for k in 'LR':
+        def end(z, k=k): return lambda i: g.grip(k, i) + Z * z
+        g.rod(end(-.083), end(.083), .014)
+        for s in (-1, 1):
+            g.move(1, .14, .14, RUBBER, end(s * .072), end(s * .13))
+            g.rod(end(s * .13), end(s * .135), .031, STEEL)
+
+def row_plank(S):
+    angle, _, length = plank(.07 / S, arm=.596 if S > .97 else .60, share=0)
+    return dict(lean=90 - angle, ap=angle - 24, pin=(0, -.004, .075 - length), h=(.155, .07 / S, 0))
+
+# Transfer weight to the planted hand before the other block leaves the floor.
+ex('Dumbbell Renegade Row', 'ub la.9 co.9 tr.4 bi.5 rd.5',
+   alt({}, dict(hL=(.264, .445, -.245), twist=-3, side=-9)) + [dict(side=-8), dict(side=8)], 5.6,
+   [(0, 0), (.08, 3), (.24, 1), (.28, 1), (.44, 3), (.5, 0),
+    (.58, 4), (.74, 2), (.78, 2), (.94, 4), (1, 0)],
+   dict(th=(0, 0, 1), el=(.24, .38, -1), kb=3, ha=19, nod=-10), own=row_plank,
+   root='pin', at='tips', leg='fk', arm='ik', hand='w', rig='grip',
+   gear=row_dumbbells, camera=(-.85, .36, .86))
+
+# --- standing squat machine. The yoke slides vertically, without a back board.
+from gear import FRAME
+from sets.a_squat import FEET as SQUAT_FEET, WIDE
+
+def squat_carriage(g):
+    g.box([0, .03, -.06], [1.04, .06, .74], DARK)
+    span = .192 if g.S > .97 else .156
+    for s, k in ((-1, 'L'), (1, 'R')):
+        rail = V(s * .446, 0, -.205)
+        g.tube(rail + .06 * Y, rail + 1.82 * Y, .023)
+        g.box(rail + .095 * Y, [.095, .07, .095])
+        g.box(rail + .89 * Y, [.081, .06, .081], RUBBER)
+        def centre(i, s=s):
+            return V(s * span, g.at('shoulderR', i)[1], 0)
+        pad = g.lay(centre, Y, ('chest', 'upper', 'head'), .133, .045, axis=Z, press=.001)
+        def at(x, z, s=s, pad=pad): return lambda i: V(s * x, pad(i)[1], z)
+        slide = at(.446, -.205)
+        g.rod(lambda i: slide(i) - .07 * Y, lambda i: slide(i) + .07 * Y, .043, DARK)
+        g.move(1, .06, .06, FRAME, at(0, -.205), slide)
+        g.rod(at(span, -.205), at(span, .14), .022)
+        g.rod(at(span, -.13), at(span, .13), .045, PAD)
+        g.rod(slide, at(.69, -.205), .022)
+        g.rod(at(.50, -.205), at(.57, -.205), .19, RUBBER)
+        # Each short horizontal grip is joined to the outside of its pad.
+        def outer(i, k=k, s=s): return g.grip(k, i) + .075 * s * X
+        g.rod(at(span, .14), outer, .016, FRAME)
+        g.handle(k, .075)
+
+ex('Machine Squat', 'q g.8 ad.4', [dict(drop=-.04, lean=2), dict(drop=.21, lean=24)], 4.0, LOWER,
+   {**SQUAT_FEET, 'fz': .078, 'pin': (0, 0, 0),
+    'bar': (.014, .294), 'gw': .112, 'th': (-1, 0, 0), 'el': (.25, -1, 0)},
+   own=lambda S: dict(fy=.06 / S), root='high', zpin='shoulders', arm='bar', barf='sh', gear=squat_carriage,
+   camera=(.82, .22, 1))
+
+# --- landmine. Follow one radius through the squat and the press.
+from sets.i_raise import landmine
+from sets.r_kettlebells import bell
+
+def landmine_arm(f, k, s, sh, p, axes):
+    # A close parallel handle on the sleeve lets both hands wrap fully around it.
+    a = np.radians(p['sw' + k])
+    axis = V(0, np.sin(a), -np.cos(a))
+    centre = V(0, .06, 1.80 * f.S) + 1.94 * f.S * axis
+    return centre + s * .102 * X, around(k, axis, f.b), unit(V(s * .22, -1, -.22))
+
+def squat_press(g):
+    pivot = V(0, .06, 1.80 * g.S)
+    landmine(z=pivot[2])(g)
+    def base(k): return lambda i: g.grip(k, i) - .08 * unit(g.mid(i) - pivot)
+    g.rod(base('L'), base('R'), .018, FRAME)
+    for k in 'LR': g.handle(k, .08)
+
+LM_TOP = dict(lean=10, hip=(0, 0, -.024), sw=40)
+ex('Landmine Squat Press', 'q g.9 fd.9 tr.7 ad.5 ch.5 co.5',
+   [LM_TOP, dict(drop=.232, lean=18, hip=(0, 0, -.27), sw=26),
+    dict(drop=.061, lean=14, hip=(0, 0, -.076), sw=37),
+    dict(lean=21, hip=(0, 0, .025), sw=56.5), LM_TOP],
+   4.4, [(0, 0), (.34, 1), (.4, 1), (.53, 2), (.67, 3), (.72, 3), (.95, 4), (1, 0)],
+   {**SQUAT_FEET, 'fw': .115}, root='high', arm='own', own_arm=landmine_arm, rig='grip',
+   gear=squat_press, camera=(.36, .16, 1))
+
+# --- a single bell, both fists side by side on the horizontal handle
+ex('Kettlebell Sumo Squat', 'ad g.95 q.85 h.4',
+   [dict(drop=.004, lean=6, sh=(0, 0, .054)), dict(drop=.216, lean=24, bar=(-.60, .07))], 4.0, LOWER,
+   {**WIDE, 'fw': .19, 'kn': (.8, .05, 1), 'th': (-1, 0, 0), 'el': (1, 0, -.12)},
+   own=lambda S: dict(gw=.0295, bar=(-.558, .204)) if S > .97 else dict(gw=.026, bar=(-.577, .174)),
+   **LONG_ARMS, rig='grip', load=.3, gear=lambda g: bell(g, None, 'hang'), camera=(.62, .21, 1))
