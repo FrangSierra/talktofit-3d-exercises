@@ -85,6 +85,12 @@ def spoil(b, e, mistake, amount=1.):
         else: c(K, w)
     if amount < 1:
         for o, k in zip(K0, K): part(o, k, amount)
+    if mistake[0] == 'shrug':
+        for o, k in zip(K0, K):
+            if 'brace' not in k: continue
+            # Let the body sink between the hands. A bench already follows the shrug.
+            k.pop('brace')
+            if modes['root'] == 'fix': k['hip'] = num(k['hip']) - V(0, k['shR'][1] - o['shR'][1], 0)
     if opts.pop('refit', False) and 'fit' in s['modes']: modes['fit'] = s['modes']['fit']
     if 'loose' in opts: modes['sit'] = [q for q in modes.get('sit', []) if not (isinstance(q[0], tuple) and opts['loose'] in q[0])] or modes.get('sit'); opts.pop('loose')
     if 'lone' in opts:      # the pads only carry this part of the skin
@@ -332,7 +338,12 @@ def core(e, has, arm):
     if has('plank', 'body-saw'): return [sag(), pike(), neck(28, 1.)]
     if has('mountain-climber'): return [pike(9), neck(28, 1.), TEMPO]
     if has('bear-crawl'): return [M('pike', 'Hips are too high', 'hips', 'side', each(lambda k, x: k.update(hip=num(k['hip']) + V(0, .13, 0), lean=num(k['lean']) + 12))), neck(28, 1.)]
-    if has('bird-dog'): return [M('arch', 'Lower back arches', 'back', 'side', add(1, .3, bend=-20)), M('open', 'Hips roll open', 'hips', 'home', add(1, 0, pside=12)), neck(28, .5)]
+    if has('bird-dog'):
+        def roll_hip(k, x):
+            # Roll towards the lifted leg while the chest still faces the mat.
+            a = x * (12 if k['hfR'] < k['hfL'] else -12)
+            k.update(pturn=a, twist=-a)
+        return [M('arch', 'Lower back arches', 'back', 'side', add(1, .3, bend=-20)), M('open', 'Hips roll open', 'hips', 'home', each(roll_hip)), neck(28, .5)]
     if has('dead-bug', 'hollow', 'lying-straight', 'reverse-crunch', 'bicycle', 'v-up', 'dragon'): return [M('arch', 'Lower back lifts off the floor' if not has('dragon', 'v-up') else 'Lower back arches', 'back', 'side', add(1, .5, bend=-18, lean=4, nod=12)), M('neck', 'Chin is pulled to the chest', 'neck', 'side', add(1, .5, nod=34)), TEMPO]
     if has('twist', 'torso-rotation', 'chop'): return [M('arms', 'Only the arms move', 'torso', 'home', lambda K, w: [k.update(twist=.15 * num(k['twist']), pturn=.15 * num(k['pturn'])) for k in K]), *([] if has('torso-rotation') else [slouch(26, 1.) if not has('russian') else neck(28, 1.)]), TEMPO]
     if has('pallof'): return [M('twist', 'Trunk gives way to the pull', 'torso', 'front', add(1, 0, twist=18, pturn=8)), slouch(22, .8), half('Arms do not straighten', 'elbows', .5)]

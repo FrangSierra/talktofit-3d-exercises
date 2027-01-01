@@ -21,6 +21,8 @@ Arms    fk: u upper arm, el where the point of the elbow looks, eb elbow bend, t
         own: own_arm(flow, k, sd, shoulder, p, axes) gives the place of the grip joint, the turn of the hand as a function of the forearm, and the direction of the elbow
         rail: how far a bar on rails moves forward for every metre up
         flat: open hand on the floor at h (out, up, forward), hy fingers inwards
+        brace: 1 on the first key and throughout a hold, 0 at the bottom of a dip or push-up.
+               Raise the body over the lower hand or tip it about pinned feet or knees. Ease the extra rise away on the descent.
 """
 import numpy as np
 from body import V, X, Y, Z, unit, pitch, yaw, roll, rot, ease, around, two_bone, turn, cross, length
@@ -77,6 +79,7 @@ def frames(base, keys, times, n, flow=False, stepping=False, lift=.09, box=False
         T = times; a = None
         for (t0, k0), (t1, k1) in zip(T, T[1:]):
             if t0 <= t <= t1: x = (t - t0) / (t1 - t0) if t1 > t0 else 1.; s0 = float(ease(x)); a, b = full[k0], full[k1]; break
+        if 'brace' in a: s0 = float(ease(x + .03 * np.sin(2 * np.pi * x)))   # spread the longer stroke over more frames
         p = {}
         for q in names:
             s = s0
@@ -166,10 +169,12 @@ class Flow:
 
     def trunk(self, p, i):
         P = yaw(p['turn']) @ pitch(p['lean']) @ roll(p['pside']) @ yaw(p['pturn'])
-        C = P @ yaw(p['twist']) @ roll(p['side']) @ pitch(p['bend'] + .5 * np.sin(2 * np.pi * i / self.n))
+        breath = .5 * np.sin(2 * np.pi * i / self.n)
+        if 'brace' in p: breath *= 1 - p['brace']      # keep the chest still at lockout
+        C = P @ yaw(p['twist']) @ roll(p['side']) @ pitch(p['bend'] + breath)
         upright = C[1, 1]; share = .35 * np.clip(upright * 1.4, 0, 1)
         # Standing, the head stays a little more level than the chest.
-        a = np.degrees(np.arctan2(C[2, 1], max(C[1, 1], 1e-3))) if upright > .1 else 0
+        a = np.degrees(np.arctan2(C[2, 1], max(C[1, 1], 1e-3))) if upright > .1 or 'brace' in p else 0
         return P, C, C @ yaw(p['look']) @ roll(p['tilt']) @ pitch(p['nod'] - share * a)
 
     def shift(self, sd, u, C, extra):
@@ -177,8 +182,8 @@ class Flow:
         f = c[2]; s = V(-sd * .020 * up, .040 * up, .012 * max(0, f) * (1 - up) - .024 * max(0, -f))
         return s + V(sd * extra[0], extra[1], extra[2]) * self.S
 
-    def pose(self, i, hips):
-        b, p, S = self.b, self.P[i], self.S; P, C, H = self.trunk(p, i); g = lambda n, k: p[n + k]
+    def pose(self, i, hips, p=None):
+        b, p, S = self.b, self.P[i] if p is None else p, self.S; P, C, H = self.trunk(p, i); g = lambda n, k: p[n + k]
         out = dict(hips=hips, pelvis=P, chest=C, head=H, feet={}, hands={}, shoulders={}); clear = None
         Yw = yaw(p['turn'])
         for sd, k in SIDES:
@@ -229,7 +234,7 @@ class Flow:
                 if self.g.get('palm'):
                     Q = around(k, V(-sd, 0, 0), b)(V(0, 0, 1)); Q = yaw(sd * -g('hy', k)) @ Q; w_ = w_ + V(0, b.lay(k, Q, 0, 0)[1], 0); q = (lambda q, Q, f_: lambda a: blend(q(a), Q, f_))(q, Q, f_)
                 at = at * (1 - f_) + w_ * f_; d = at - sh; far = reach - (.075 * S * f_ if self.g.get('palm') else 0)
-                if f_ < .999: at = sh + d * min(1, far / np.linalg.norm(d)); at = V(at[0], max(at[1], min(w_[1], .06 * S)), at[2])
+                if f_ < .999 and not p.get('brace'): at = sh + d * min(1, far / np.linalg.norm(d)); at = V(at[0], max(at[1], min(w_[1], .06 * S)), at[2])
                 out['hands'][k] = (at, q, el); continue
             th = m(g('th', k)); reach = (b.arm + np.linalg.norm(b.grip[k])) * .994
             if mode == 'ik':
@@ -305,17 +310,43 @@ class Flow:
         if name == 'back': return w['waist'] + pose['chest'] @ (V(0, .775 * b.h, -.075 * b.h) - b.p['waist'])      # between the shoulder blades
         return w[name]
 
+    def brace(self, p, pose, w, step, lean, rise):
+        """Find the height of the shoulder above the wrist, including the turn of a hand on a bar."""
+        k = min('LR', key=lambda k: (-p['fl' + k], pose['hands'][k][0][1]))
+        # Include any missed reach. A small bend keeps the elbow on the same side.
+        d = w['shoulder' + k] - w['wrist' + k] + w['grip' + k] - pose['hands'][k][0]
+        up = np.sqrt(max(.01, (.9985 * self.b.arm) ** 2 - d[0] ** 2 - d[2] ** 2)) - d[1]
+        f = p['brace']
+        if self.root == 'pin' and self.g['at'] != 'shoulders':
+            # Turn about the support without rolling the planted foot.
+            z = w['shoulder' + k][2] - p['pin'][2] * self.S
+            if f < 1: up = min(up, step[1] + z * np.radians(p['lean'] - lean - rise * f))
+            a = np.degrees((step[1] - up) / z)
+            p['lean'] += a
+            if self.lf == 'p':
+                for s in 'LR': p['ap' + s] -= a
+            return abs(step[1] - up), p['lean'] - lean
+        if self.root == 'fix': step[1] = p['hip'][1] * self.S - w['hips'][1]
+        lift = up - step[1]
+        if f < 1: up = min(up, step[1] + f * rise)
+        # A grip that follows the forearm changes the target wrist on the next pass.
+        step[1] = .55 * up if hasattr(pose['hands'][k][1], 'bar') else up
+        return 0, lift
+
     def run(self):
         b, S, n = self.b, self.S, self.n; self.last = {}; self.girdle = {}; self.miss = {}; swing = getattr(self, 'swing', None); Ms, Ws, bars = [None] * n, [None] * n, [None] * n; hips = b.p['hips'].copy(); L = (b.thigh + b.shin) * .9985
         rounds = 7 if self.g.get('shy') or 'hang' in self.arm.values() and not self.g.get('free') else 1; self.high = [0.] * n
         for r in range(rounds):
+            rise = 0
             for i, p in enumerate(self.P):
+                brace = p.get('brace', 0); lean = p['lean']
+                if brace: p = p.copy()
                 if self.root == 'fix': hips = V(*p['hip']) * S
                 if self.root == 'sit' and not i and not r: hips = V(*p['hip'])
                 elif self.root == 'high': hips = V(p['hip'][0] * S, b.p['hips'][1] - p['drop'] * b.h, b.p['hips'][2] + p['hip'][2] * S)
                 elif self.root in ('bal', 'balx'): hips = V(hips[0] if self.root == 'balx' else p['hip'][0] * S, b.p['hips'][1] - p['drop'] * b.h, hips[2])
                 for it in range(40):
-                    pose = self.pose(i, hips); step = V(0, 0, 0)
+                    pose = self.pose(i, hips, p); step = V(0, 0, 0)
                     if self.root in ('bal', 'balx', 'high'):      # never higher than the legs allow
                         for k in 'LR':
                             if self.leg[k] == 'plant' and k in self.g.get('stand', 'LR'):
@@ -328,6 +359,9 @@ class Flow:
                         e = b.com(w, [(self.load / 2, w['gripL']), (self.load / 2, w['gripR'])]) - self.foot_mid(pose) - V(p['hip'][0], 0, p['hip'][2]) * S; step = V(-1.1 * e[0] if self.root == 'balx' else 0, 0, -1.1 * e[2])
                     elif self.root == 'pin':
                         q = self.point(self.g['at'], w, M, pose) - V(*p['pin']) * S; step = -q * V(*self.g.get('axes', (1, 1, 1)))
+                        if 'brace' in p and self.g['at'] in ('tips', 'feet'):
+                            # The support is the skin of the toe or heel, not the ankle joint.
+                            step[1] = p['pin'][1] * S - skin_part(b, ('foot',), 1).pose(M)[:, 1].min()
                     elif self.root == 'sit' and not (i and self.g.get('still', True)):
                         sw = (p['swL'] + p['swR']) / 2; step = V(0, 0, 0)
                         for name, f, *axis in self.g['sit']:
@@ -353,13 +387,18 @@ class Flow:
                         for k in 'LR':
                             q = pose['feet'][k][0] - w['ankle' + k]
                             if self.leg[k] == 'plant' and np.linalg.norm(q) > 6e-4: step = step + q * .7
-                    if np.abs(step).max() < 2e-3:      # the last centimetres of a reach come from the shoulder blade
+                    if brace:
+                        more, lift = self.brace(p, pose, w, step, lean, rise)
+                        if not i: rise = lift      # carry the change at the top through the rep
+                    elif np.abs(step).max() < 2e-3:      # the last centimetres of a reach come from the shoulder blade
                         for k in 'LR':
                             q = pose['chest'].T @ (pose['hands'][k][0] - w['grip' + k]); old = self.girdle.get((i, k), V(0, 0, 0)); new = old + q; far = np.linalg.norm(new)
                             if self.arm[k] != 'fk' and np.linalg.norm(q) > 6e-4 and far > 0: new = new * min(1, .030 * S / far); more = max(more, np.linalg.norm(new - old)); self.girdle[i, k] = new
-                    if np.abs(step).max() < 4e-4 and it > 0 and more < 5e-4: break
+                    if brace:
+                        if it >= 3 and max(more, np.abs(step).max()) < 1e-5: break
+                    elif np.abs(step).max() < 4e-4 and it > 0 and more < 5e-4: break
                     hips = hips + step
-                    if self.root == 'fix' and 'rest' not in self.g and it > 2: break
+                    if not brace and self.root == 'fix' and 'rest' not in self.g and it > 2: break
                 Ms[i], Ws[i] = M, w; w['pose'] = pose; w['p'] = p; w['slack'] = max([w['slack']] + [self.miss.get((i, k), 0) for k in 'LR']); bars[i] = (w['gripL'] + w['gripR']) / 2
             if r < rounds - 1:
                 part = skin_part(b, ('thigh', 'shin', 'pelvis'), 1); front = np.full(n, -9.); bad = 0

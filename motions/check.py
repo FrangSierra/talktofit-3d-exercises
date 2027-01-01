@@ -5,6 +5,7 @@ pad    the same for pads, where soft skin gives way a little
 arms   how deep the hands and forearms are inside the trunk, head or legs
 floor  how far the skin goes under the floor
 feet   how far a foot slides while it stands on the floor
+elbow  a supporting arm bends below 168 degrees in good form (exit 1). Missing clips are reported and skipped.
 """
 import os
 for q in ('VECLIB_MAXIMUM_THREADS', 'OPENBLAS_NUM_THREADS'): os.environ.setdefault(q, '1')
@@ -14,6 +15,33 @@ import numpy as np
 from gym import cloud, matrix, part
 from rig import Rig, ROOT
 RIGS = {}
+
+# Fractions of the loop, inclusive. Both hands are down between sides.
+HOLD = [(0, 1, 'LR')]
+ALTERNATE = [(0, .03, 'L'), (.48, 1, 'L'), (0, .53, 'R'), (.98, 1, 'R')]
+DIP = [(0, .05, 'LR'), (.92, 1, 'LR')]
+PUSH = [(0, .05, 'LR'), (.93, 1, 'LR')]
+SUPPORT = {
+    'l-sit-hold': HOLD, 'dip-bar-knee-raise': HOLD, 'hand-plank': HOLD, 'reverse-plank': HOLD,
+    'suspension-high-plank': HOLD, 'suspension-pike': HOLD, 'suspension-knee-tuck': HOLD,
+    'plank-shoulder-taps': ALTERNATE, 'bird-dog': ALTERNATE,
+    'parallel-bar-dips': DIP, 'ring-dips': DIP, 'straight-bar-dips': DIP, 'machine-assisted-dips': DIP, 'bench-dips': DIP,
+    'incline-push-up': PUSH, 'suspension-feet-elevated-push-up': PUSH, 'pike-push-up': PUSH,
+}
+
+def elbows(ex, r, M):
+    """The last frame repeats the first. Forearm twist leaves both ends of the bone in place."""
+    t = np.arange(len(M) - 1) / (len(M) - 1)
+    for k in 'LR':
+        frames = [((a <= t) & (t <= b)) for a, b, arms in SUPPORT.get(ex, ()) if k in arms]
+        if not frames: continue
+        i = np.nonzero(np.any(frames, axis=0))[0]
+        def point(bone, joint): return M[i, r.joints.index(bone + k)] @ np.append(r.at[joint + k], 1)
+        e = point('fore0', 'elbow')
+        u, v = point('upper', 'shoulder') - e, point('fore0', 'wrist') - e
+        angle = np.degrees(np.arccos(np.clip((u * v).sum(1) / np.linalg.norm(u, axis=1) / np.linalg.norm(v, axis=1), -1, 1)))
+        j = angle.argmin()
+        if not angle[j] >= 168: yield f'elbow {k} {angle[j]:.1f} degrees at frame {i[j]}'
 
 def read(path):
     raw = path.read_bytes(); start = struct.unpack('<I', raw[4:8])[0]; h = json.loads(raw[8:start])
@@ -68,6 +96,7 @@ def check(args):
     ex, sex, group = args; h, a = read(ROOT / f"data/clips/{ex}-{sex}.bin")
     if h['rig'] not in RIGS: RIGS[h['rig']] = Rig(h['rig'])
     r = RIGS[h['rig']]; J = r.joints; n = len(J); M = a('good').reshape(-1, n, 3, 4).astype(float); own = np.array(J)[r.weight.argmax(1)]; keys = len(M) - 1; bad = []
+    bad.extend(elbows(ex, r, M))
     names = np.array([x.rstrip('LR').rstrip('012') for x in own]); most = {}; frames = np.unique(np.linspace(0, keys, 13).astype(int)[:-1]); skins = {i: r.pose(M[i]) for i in frames}
     grip = np.array([J.index('grip' + k) for k in 'LR']); touch = np.nonzero((names != 'grip') & (r.weight[:, grip].sum(1) < .05))[0][::4]; nor = outward(r)[touch]; bone = r.weight.argmax(1)[touch]; at = equipment(h, a, M, J)
     for i, s in skins.items():
@@ -124,8 +153,16 @@ def wrong(args):
     return ex, sex, bad
 
 if __name__ == '__main__':
-    want = [x for x in sys.argv[1:] if x != 'wrong']; job = wrong if 'wrong' in sys.argv else check; todo = [(e['id'], s, e['set']) for e in json.loads((ROOT / 'data/catalog.json').read_text()) for s in ('male', 'female') if not want or e['id'] in want]; fail = 0
-    with ProcessPoolExecutor(9) as pool:
+    want = [x for x in sys.argv[1:] if x != 'wrong']; job = wrong if 'wrong' in sys.argv else check
+    groups = {e['id']: e['set'] for e in json.loads((ROOT / 'data/catalog.json').read_text())}
+    todo = []; fail = 0; bent = False
+    for ex in want or dict.fromkeys([*groups, *SUPPORT]):
+        for sex in ('male', 'female'):
+            if (ROOT / f'data/clips/{ex}-{sex}.bin').is_file(): todo.append((ex, sex, groups.get(ex)))
+            else: print(f'{ex:44}{sex:7} not built, skipped')
+    with ProcessPoolExecutor(int(os.environ.get('JOBS', 9))) as pool:
         for ex, sex, bad in pool.map(job, todo, chunksize=4):
+            if any(line.startswith('elbow ') for line in bad): bent = True
             if bad: fail += 1; print(f'{ex:44}{sex:7}', '; '.join(bad))
     print(len(todo), 'clips checked,', fail, 'with something to look at')
+    if bent: sys.exit(1)

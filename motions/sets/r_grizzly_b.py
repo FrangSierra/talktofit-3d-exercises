@@ -3,7 +3,7 @@ from lib import *
 import numpy as np
 from gear import FRAME, STEEL, PAD, DARK, RUBBER, WOOD, BAND, STRAP, BLUE
 from sets.a_squat import FEET, UP_, SIDES_
-from sets.m_core import matf, floor, LEGF, FEET as FEETF
+from sets.m_core import matf, mat_height, floor, LEGF, FEET as FEETF
 IN, NEU = (-1, 0, 0), (0, 0, -1)
 HORN = 0xC9A67B
 
@@ -14,6 +14,7 @@ def placed(room=False, fixed=False):
         b = F.b; g = lambda n: V(*p[n + k]) * V(sd, 1, 1); q = np.eye(3) if room else A; x = (0 if room else sh) + q @ (g('h') * F.S); n = unit(q @ g('hw')); f = unit(q @ g('th'))
         a0 = b.p['gripR' + k][:, 1]; n0 = unit(Z - a0 * (Z @ a0)); rest = np.stack([np.cross(a0, n0), a0, n0], 1)
         def Q(axis): a = f if fixed else np.asarray(axis); y = unit(a - n * (a @ n)); return np.stack([np.cross(y, n), y, n], 1) @ rest.T
+        if 'brace' in p: return x, Q, unit(A @ g('el'))
         d = x - sh; far = (b.arm + np.linalg.norm(b.grip[k])) * .985; return sh + d * min(1, far / np.linalg.norm(d)), Q, unit(A @ g('el'))
     return arm
 
@@ -34,7 +35,7 @@ def gh(L): return dict(lean=L, kb=max(4, 90 - L))
 ex('Glute Ham Raise', 'h g.6 ca.5 lb.4', [{**gh(4), **CHEST}, {**gh(88), **CHEST}], 4.6, (.05, .46, .52, .93), dict(pin=(0, .86, 0), hf=2, ha=3, ap=2), root='pin', at='knees', leg='fk', af='c', gear=ghd, camera=(1, .2, .55))
 
 # --- push-ups and dips on the floor and in rings
-from sets.g_push import plank, pushup, gripped, DIP, DK, PU
+from sets.g_push import plank, pushup, gripped, DIP_TOP, PRESSED, DK, PU
 from sets.p_straps import frame, YEL
 def ring_(g, k, A, r=.095):
     """A wooden ring that hangs from A and lies in the hand."""
@@ -53,12 +54,17 @@ ex('One-Arm Push-Up', 'ch tr.9 fd.7 co.6 ob.5', [dict(lean=90 - a, ap=66 - 90 + 
 RINGH = dict(hw=(-1, -.75, 0), th=(.75, -1, 0)); RINGA = dict(arm='own', own_arm=placed(room=True, fixed=True))      # the hand presses down on the ring: the palm looks down and in, the fingers close from outside
 gripped('Ring Push-Up', 'ch tr.8 fd.7 co.6', .205, .13, (0, 0, 1), (.45, .2, -1), low=.33, prop=None, held=None, gear=rings(x=.235, y=2.3, wide=.80), camera=(.7, .30, 1))
 e = ALL[-1]; e['spec']['modes'].update(RINGA); e['spec']['base'].update(RINGH)
-ex('Ring Dips', 'ch tr.9 fd.6 co.4', [dict(hip=(0, 1.295, -.005), lean=4), dict(hip=(0, 1.03, -.09), lean=26, hf=30, nod=-6, h=(.275, 1.20, 0))], 3.4, LOWER, {**DIP, 'h': (.255, 1.20, 0), **RINGH}, **{**DK, **RINGA, 'gear': rings(x=.29)})
+ex('Ring Dips', 'ch tr.9 fd.6 co.4', [DIP_TOP, dict(brace=0, hip=(0, 1.044, -.083), lean=26, el=(.15, .1, -1), hf=30, nod=-6)], 3.4, LOWER, {**PRESSED, 'h': (.255, 1.20, 0), **RINGH}, **{**DK, **RINGA, 'gear': rings(x=.68)})
 def dip_help(g):
-    k = lambda i: (g.at('kneeL', i) + g.at('kneeR', i)) / 2 + V(0, -.075, -.10); g.move(1, .36, .30, PAD, lambda i: k(i) + V(0, -.07, 0), k); g.move(1, .06, .06, FRAME, lambda i: k(i) + V(0, -.10, 0), lambda i: V(0, k(i)[1] - .10, -.66)); g.beam([0, 0, -.68], [0, 1.95, -.68], .08); g.box([0, .03, -.30], [.62, .06, 1.0]); g.tower(-.76, .5, height=2.1)
+    from flow import skin_part
+    shin = skin_part(g.b, ('shin',), 1)
+    def k(i):
+        # The shins lie level on the pad, which rises with the knees.
+        return V(0, shin.pose(g.M[i])[:, 1].min(), g.at('kneeR', i)[2] - .10)
+    g.move(1, .36, .30, PAD, lambda i: k(i) + V(0, -.07, 0), k); g.move(1, .06, .06, FRAME, lambda i: k(i) + V(0, -.10, 0), lambda i: V(0, k(i)[1] - .10, -.66)); g.beam([0, 0, -.68], [0, 1.95, -.68], .08); g.box([0, .03, -.30], [.62, .06, 1.0]); g.tower(-.76, .5, height=2.1)
     for s, q in SIDES_: x, y, z = g.grip(q, 0); g.tube([x, y, z - .16], [x, y, z + .10], .019, RUBBER); g.beam([x, y, z - .14], [x, y, -.66], .05); g.beam([x, 0, -.66], [x, y + .03, -.66], .055)
     x = abs(g.grip('L', 0)[0]); g.beam([-x, g.grip('L', 0)[1], -.68], [x, g.grip('L', 0)[1], -.68], .05)
-ex('Machine Assisted Dips', 'ch tr.9 fd.6', [dict(hip=(0, 1.295, -.005), lean=4), dict(hip=(0, 1.04, -.09), lean=22, hf=26, kb=76, nod=-6)], 3.4, LOWER, {**DIP, 'hf': 2, 'kb': 88, 'ap': 40}, **{**DK, 'gear': dip_help, 'camera': (.9, .2, .8)})
+ex('Machine Assisted Dips', 'ch tr.9 fd.6', [DIP_TOP, dict(brace=0, hip=(0, 1.055, -.084), lean=22, hf=26, kb=94, nod=-6)], 3.4, LOWER, {**PRESSED, 'hf': 2, 'kb': 88, 'ap': 40}, **{**DK, 'gear': dip_help, 'camera': (.9, .2, .8)})
 
 # --- chest with a plate and dumbbells
 ex('Svend Press', 'ch fd.6 tr.5', [dict(h=(-.150, -.15, .20)), dict(h=(-.150, -.08, .60))], 3.4, REP, {**SW, 'th': (0, 1, .1), 'el': (1, -.5, -.3)}, prop='plate-side', arm='ik', rig='palm-flat', camera=(.8, .22, 1))
@@ -139,7 +145,7 @@ floor('Windshield Wipers', 'ob co.9 hf.6', [WP(1), WP(-1)], 4.6, [(0, 0), (.04, 
 HW = lambda s: dict(pturn=52 * s, twist=-44 * s)
 hang('Hanging Windshield Wipers', 'ob co.9 la.6 hf.6 fa.4', {}, sec=4.0); e = ALL[-1]; e['spec'].update(keys=[HW(1), {}, HW(-1), {}], times=[0, .25, .5, .75], flow=True); e['spec']['base'].update(bar=(.60, .38), lean=-62, bend=8, hf=88, kb=10, ap=20, ha=1, nod=10); e['camera'] = (.7, .06, 1)
 LS = dict(hip=(0, .170, .0), lean=1)
-ex('L-Sit Hold', 'co hf q.6 tr.5', [LS, {**LS, 'hip': (0, .172, 0), 'lean': 0}], 4.0, HOLD, {'h': (.215, 0, .06), 'el': (.5, 0, -1), 'hf': 91, 'kb': 3, 'ha': 1, 'ap': 34, 'sh': (0, -.055, 0), 'nod': 4}, root='fix', leg='fk', lf='w', arm='flat', rig='palm-bend', gear=matf(-.45, 1.05), camera=(1, .2, .6))
+ex('L-Sit Hold', 'co hf q.6 tr.5', [LS, {**LS, 'hip': (0, .172, 0), 'lean': 0}], 4.0, HOLD, {'brace': 1, 'h': (.215, 0, .06), 'el': (.5, 0, -1), 'hf': 91.55, 'kb': 3, 'ha': 1, 'ap': 34, 'sh': (0, -.055, 0), 'nod': 4}, root='fix', leg='fk', lf='w', arm='flat', rig='palm-bend', raised=mat_height, gear=matf(-.45, 1.05), camera=(1, .2, .6))
 SPK_ = dict(hfR=38, kbR=112, haR=74, hrR=84, apR=10, side=-9, look=-14)
 eplank('Spiderman Plank', 'co ob.9 fd.5 hf.6', alt(ep(0), {**ep(0), **{('L' if False else '') + k: v for k, v in SPK_.items()}}), 5.0, ALT)
 def up_down():

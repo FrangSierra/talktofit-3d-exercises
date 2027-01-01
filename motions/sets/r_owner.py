@@ -308,8 +308,8 @@ def bench_dips(e):
 
     s = e['spec']
     e['rig'] = 'palm-bend'
-    s['base'] = dict(s['base'], fz=.94, fy=.00055)
-    s['keys'] = [dict(hip=(0, .553, .194), lean=-6), dict(hip=(0, .386, .207), lean=-4)]
+    s['base'] = dict(s['base'], sh=(0, -.016, 0), fz=.94, fy=.00055)
+    s['keys'] = [dict(brace=1, hip=(0, .553, .194), lean=-6), dict(brace=0, hip=(0, .386, .207), lean=-4)]
 
     # Keep the palms planted even when the shoulders shrug.
     def hips(sw, p):

@@ -8,6 +8,14 @@ from gear import FRAME, STEEL, PAD, DARK, RUBBER, WOOD, BAND, STRAP, BLUE
 YEL = 0xE0B23C; AY = 2.55; BODYL = 1.38; OV, UN = (-1, 0, 0), (1, 0, 0)
 def frame(g, z, y=AY, wide=.95):
     y = y * g.S; [(g.beam([s * wide, 0, z], [s * wide, y + .05, z], .07), g.box([s * wide, .025, z], [.08, .05, 1.0])) for s in (-1, 1)]; g.beam([-wide - .03, y + .03, z], [wide + .03, y + .03, z], .07); g.box([0, y - .02, z], [.06, .05, .06], DARK); return V(0, y - .04, z)
+def cradle(g, k, i):
+    """Keep the padded bottom of the loop against the sole as the foot turns."""
+    from flow import skin_part
+    c = g.sole(k, i, 0, -.03); F = g.M[i][g.J.index('foot' + k)][:, :3]
+    x, y, z = ((skin_part(g.b, ('foot' + k,), 1).pose(g.M[i]) - c) @ F).T
+    m = (abs(x) < .055) & (abs(z) < .012)
+    return c + F[:, 1] * (y[m] - np.sqrt(.012 ** 2 - z[m] ** 2)).min()
+
 def straps(za, hands='LR', feet='', y=AY, wide=.95, ax=0.):
     """Two straps from an anchor at za to handles in the hands or loops around the feet."""
     def g_(g):
@@ -15,9 +23,12 @@ def straps(za, hands='LR', feet='', y=AY, wide=.95, ax=0.):
         for k in hands: c = g.d_handle(k, A); g.move(1, .024, .006, YEL, lambda i: A, c)
         for k in feet:
             p = lambda i, k=k: g.sole(k, i, -.035, -.03); x = lambda i, k=k: g.M[i][g.J.index('foot' + k)][:, :3] @ X; c = lambda i, p=p: p(i) + unit(A - p(i)) * .16; g.move(1, .024, .006, YEL, lambda i: A, c); b = lambda s, p=p, x=x, k=k: (lambda i: g.sole(k, i, .006, -.03) + x(i) * s * .055)
+            braced = g.W[0]['p'].get('brace')
+            if braced: b = lambda s: lambda i: cradle(g, k, i) + x(i) * s * .055
             for s in (-1, 1):
                 if (b(s)(0) - b(-s)(0))[1] > -.06: g.move(1, .024, .006, STRAP, c, b(s))      # a foot on its side hangs from its upper edge
-            g.move(1, .03, .008, STRAP, b(-1), b(1))
+            if braced: g.rod(b(-1), b(1), .012, STRAP)
+            else: g.move(1, .03, .008, STRAP, b(-1), b(1))
     return g_
 def slope(h, L, A, lo, hi, knees=False, foot=.08):
     """Lean at which the fist h (up, forward in the axes of the trunk) is L away from the anchor A (up, forward of the ankles)."""
@@ -82,10 +93,10 @@ FY = .34
 def fplank(h0=.512): a, bk, L = plank(0, FY - .12, h0); return a, V(0, 0, 0)
 def hands_floor(name, m, keys, sec=3.2, times=REP, base={}, feet='LR', **kw): ex(name, m, keys, sec, times, {'h': (.20, 0, .02), 'el': (.6, .1, -.8), 'nod': -10, 'ha': 2, 'kb': 4, **base}, **{'root': 'pin', 'at': 'shoulders', 'leg': 'fk', 'arm': 'flat', 'gear': straps(None, '', feet), 'camera': (1, .20, .45), **kw})
 SY = .505; al = np.degrees(np.arcsin((SY - FY - .02) / BODYL)); P0 = dict(lean=90 - al, pin=(0, SY, 0), hf=0, kb=4, ap=34)
-hands_floor('Suspension High Plank', 'co fd.5 tr.3 g.3', [P0, dict(P0, bend=2)], 4.0, HOLD); lowS = .235; al2 = np.degrees(np.arcsin((lowS - FY - .02) / BODYL)); PUSH = dict(lean=90 - al2, pin=(0, lowS, .10), hf=0, kb=4, ap=34)
-hands_floor('Suspension Feet Elevated Push-Up', 'ch fd.9 tr.7 co.7', [P0, PUSH], 3.0, (.05, .46, .52, .93), dict(h=(.27, 0, .06)))
+hands_floor('Suspension High Plank', 'co fd.5 tr.3 g.3', [P0, dict(P0, bend=2)], 4.0, HOLD, dict(brace=1)); lowS = .235; al2 = np.degrees(np.arcsin((lowS - FY - .02) / BODYL)); PUSH = dict(lean=90 - al2, pin=(0, lowS, .10), hf=0, kb=4, ap=34)
+hands_floor('Suspension Feet Elevated Push-Up', 'ch fd.9 tr.7 co.7', [dict(P0, brace=1), dict(PUSH, brace=0)], 3.0, (.05, .46, .52, .93), dict(h=(.27, 0, .06)))
 TUCK = dict(lean=96, pin=(0, SY, .02), hf=112, kb=138, ap=30, bend=8); PIKE = dict(lean=137, pin=(0, SY - .02, .02), hf=84, kb=4, ap=30, nod=-20)
-hands_floor('Suspension Knee Tuck', 'co hf.7 fd.4', [P0, TUCK]); hands_floor('Suspension Pike', 'co hf.6 fd.6', [P0, PIKE], 3.6); ex_ = hands_floor('Suspension Atomic Push-Up', 'co ch.9 tr.7 fd.7 hf.6', [P0, PUSH, P0, TUCK], 4.6, None, dict(h=(.27, 0, .06)), flow=True)
+hands_floor('Suspension Knee Tuck', 'co hf.7 fd.4', [P0, TUCK], base=dict(brace=1)); hands_floor('Suspension Pike', 'co hf.6 fd.6', [P0, PIKE], 3.6, base=dict(brace=1)); ex_ = hands_floor('Suspension Atomic Push-Up', 'co ch.9 tr.7 fd.7 hf.6', [P0, PUSH, P0, TUCK], 4.6, None, dict(h=(.27, 0, .06)), flow=True)
 u1, w1 = dict(hfL=122, kbL=136, apL=30), dict(hfR=122, kbR=136, apR=30); half = dict(hf=66, kb=78); UP = {**P0, 'lean': P0.get('lean', 82) + 10, 'hfL': P0.get('hf', 0) + 14, 'hfR': P0.get('hf', 0) + 14}; hands_floor('Suspension Mountain Climber', 'co hf.9 fd.5', [{**UP, **u1}, {k: v for k, v in {**UP, **half}.items() if k not in ('hfL', 'hfR')}, {**UP, **w1}, {k: v for k, v in {**UP, **half}.items() if k not in ('hfL', 'hfR')}], 1.6, None, flow=True)
 def bs(th, up=.235): s = .056 + up * np.cos(np.radians(th)); a = np.degrees(np.arcsin((s - FY - .02) / L_)); return dict(lean=90 - a, ap=34, **fore(th))
 ex('Suspension Body Saw', 'co fd.6 la.4 g.3', [bs(-8), bs(30)], 3.4, REP, {'kb': 4, 'ha': 2, 'nod': -8, 'tw': 180, 'pin': (0, .056, 0)}, root='pin', at='elbows', leg='fk', gear=straps(None, '', 'LR'), camera=(1, .20, .45))

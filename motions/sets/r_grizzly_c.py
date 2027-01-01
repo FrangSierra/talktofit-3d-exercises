@@ -6,8 +6,8 @@ from sets.g_push import pushup
 from sets.l_pulls import pullup, rack, OV, LOW as PL0, UPP as PU0
 
 ex('Bodyweight Calf Raise', 'ca', [{**ST_, 'fp': 0}, {**ST_, 'fp': 38}], 2.8, (.05, .40, .52, .93), {**EDGE, 'fy': .0225, 'hip': (0, 0, .055), **HIPS}, ball=True, root='high', camera=(1, .2, .55))
-ex('Straight Bar Dips', 'ch tr.9 fd.6 co.4', [dict(bar=(-.566, .068), lean=17, hf=34, kb=4, el=(.35, .3, -1)), dict(bar=(-.312, -.030), lean=40, hf=54, kb=8, el=(.35, .5, -1))], 3.2, LOWER,
-   {'pin': (0, 1.36, 0), 'gw': .165, 'th': OV, 'ha': 2, 'ap': 30, 'nod': -6}, arm='bar', barf='sh', root='pin', at='hands', leg='fk', rig='grip', gear=rack, camera=(1, .12, .6))
+ex('Straight Bar Dips', 'ch tr.9 fd.6 co.4', [dict(brace=1, pin=(0, 1.926, -.125), lean=17, hf=34, kb=4, el=(.35, .3, -1)), dict(brace=0, pin=(0, 1.672, -.052), lean=40, hf=54, kb=8, el=(.35, .5, -1))], 3.2, LOWER,
+   {'sh': (0, -.016, 0), 'bar': (1.36, 0), 'gw': .165, 'th': OV, 'ha': 2, 'ap': 30, 'nod': -6}, arm='bar', root='pin', at='shoulders', leg='fk', rig='grip', gear=rack, camera=(1, .12, .6))
 HOLDM = 'la bi.8 ub.7 fa.5'
 def held(k, **kw): return [k, {**k, 'lean': k['lean'] + 1.2, **kw}]
 pullup('Pull-Up Top Hold', HOLDM, keys=held(PU0, bar=(.055, .188)), sec=4.0, times=HOLD)

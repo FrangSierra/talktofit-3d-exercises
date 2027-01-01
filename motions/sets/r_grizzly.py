@@ -55,7 +55,7 @@ curl('Dumbbell Reverse Curl', 'fa bi.7', c((.10, -1, .02), (.10, -1, .12), tw=(1
 over('Barbell Overhead Tricep Extension', None, tw=172, base=dict(lean=2, u=(.02, 1, .10), drop=.01), prop='bar-light')
 
 # --- trunk
-from sets.m_core import floor, LEGF, PALMS as FPALMS, plank, PLEG, matf
+from sets.m_core import floor, LEGF, PALMS as FPALMS, plank, PLEG, matf, mat_height
 def side_arms(d): return dict(u=(.28, -d, 1), el=(1, 0, -.1), eb=8, tw=80, wr=0)      # in the axes of the room: along the floor to the feet
 LEGW = {**LEGF, 'af': 'w', 'rig': 'palm-flat'}
 def kicks(name, m, a, b, base={}, sec=1.3): floor(name, m, [a, b], sec, [0, .5], {'kb': 5, 'ha': 1, 'ap': 34, 'lean': -87, 'bend': 14, 'nod': 14, **side_arms(.17), **base}, flow=True, **LEGW)
@@ -67,8 +67,8 @@ floor('Heel Taps', 'ob co.7', [dict(side=0), dict(side=17), dict(side=-17)], 3.4
 # hands on the floor. The free hand of the taps goes to the other shoulder
 a_, back_, Lp = plank(0)
 def tap(k): o = 'L' if k == 'R' else 'R'; return {f'fl{k}': 0, f'h{k}': (-.30, -.09, .08), f'el{k}': (.7, -.8, -.1), 'side': 0, 'twist': 5 if k == 'L' else -5}
-ex('Plank Shoulder Taps', 'co ob.8 fd.5 g.3', alt({}, tap('L')), 4.4, ALT, {'lean': 90 - a_, 'ap': a_ - 24, 'fl': 1, 'hw': (.17, 0, .02), 'h': (-.30, -.09, .08), 'th': (.2, 1, 0), 'el': (.6, .1, -.8), 'pin': (0, 0, -back_ - Lp), **PLEG, 'ha': 8}, root='pin', at='tips', leg='fk', arm='mix', palm=True, rig='palm-bend', gear=matf(-1.7, .35), camera=(.9, .24, .7))
-ex('Reverse Plank', 'g lb.8 h.7 rd.4 co.4', [dict(lean=-66), dict(lean=-65.5, bend=-1)], 4.0, HOLD, {'hf': 66, 'kb': 2, 'ha': 2, 'ap': 34, 'nod': 8, 'h': (.20, 0, .04), 'hy': 0, 'el': (.5, 0, -1), 'pin': (0, .075, 1.27)}, root='pin', at='feet', leg='fk', lf='w', arm='flat', rig='palm-bend', gear=matf(-.45, 1.45), camera=(1, .22, .45))
+ex('Plank Shoulder Taps', 'co ob.8 fd.5 g.3', alt({}, tap('L')), 4.4, ALT, {'lean': 90 - a_, 'ap': a_ - 24, 'fl': 1, 'hw': (.17, 0, .02), 'h': (-.30, -.09, .08), 'th': (.2, 1, 0), 'el': (.6, .1, -.8), 'brace': 1, 'pin': (0, 0, -back_ - Lp), **PLEG, 'ha': 8}, root='pin', at='tips', leg='fk', arm='mix', palm=True, rig='palm-bend', raised=mat_height, gear=matf(-1.7, .35), camera=(.9, .24, .7))
+ex('Reverse Plank', 'g lb.8 h.7 rd.4 co.4', [dict(lean=-66), dict(lean=-65.5, bend=-1, ap=33.5)], 4.0, HOLD, {'brace': 1, 'hf': 0, 'kb': 2, 'ha': 2, 'ap': 34, 'nod': 8, 'h': (.20, 0, .04), 'hy': 0, 'el': (.5, 0, -1), 'pin': (0, 0, 1.27)}, root='pin', at='feet', leg='fk', arm='flat', rig='palm-bend', raised=mat_height, gear=matf(-.45, 1.45), camera=(1, .22, .45))
 
 # --- mobility
 from sets.q_mobility import QW, QB, SLOW
