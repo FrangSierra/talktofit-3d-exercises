@@ -54,7 +54,7 @@ ex('One-Arm Push-Up', 'ch tr.9 fd.7 co.6 ob.5', [dict(lean=90 - a, ap=66 - 90 + 
 RINGH = dict(hw=(-1, -.75, 0), th=(.75, -1, 0)); RINGA = dict(arm='own', own_arm=placed(room=True, fixed=True))      # the hand presses down on the ring: the palm looks down and in, the fingers close from outside
 gripped('Ring Push-Up', 'ch tr.8 fd.7 co.6', .205, .13, (0, 0, 1), (.45, .2, -1), low=.33, prop=None, held=None, gear=rings(x=.235, y=2.3, wide=.80), camera=(.7, .30, 1))
 e = ALL[-1]; e['spec']['modes'].update(RINGA); e['spec']['base'].update(RINGH)
-ex('Ring Dips', 'ch tr.9 fd.6 co.4', [DIP_TOP, dict(brace=0, hip=(0, 1.044, -.083), lean=26, el=(.15, .1, -1), hf=30, nod=-6)], 3.4, LOWER, {**PRESSED, 'h': (.255, 1.20, 0), **RINGH}, **{**DK, **RINGA, 'gear': rings(x=.68)})
+ex('Ring Dips', 'ch tr.9 fd.6 co.4', [DIP_TOP, dict(brace=0, hip=(0, 1.044, -.083), lean=26, el=(.15, .1, -1), hf=30, nod=-6)], 3.4, LOWER, {**PRESSED, 'h': (.30, 1.20, 0), **RINGH}, **{**DK, **RINGA, 'gear': rings(x=.40)})
 def dip_help(g):
     from flow import skin_part
     shin = skin_part(g.b, ('shin',), 1)
